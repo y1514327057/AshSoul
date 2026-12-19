@@ -22,7 +22,7 @@ public:
 
 	UStaticMeshComponent* GetWeaponMesh() const;
 
-	FORCEINLINE TObjectPtr<UBoxComponent> GetBoxComponent() const
+	FORCEINLINE UBoxComponent* GetBoxComponent() const
 	{
 		return WeaponCollisionBox;
 	}

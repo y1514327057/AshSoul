@@ -8,6 +8,7 @@
 #include "GameFramework/Character.h"
 #include "Ash_BaseCharacter.generated.h"
 
+class UStartUpAbilityData;
 class UAsh_AbilitySystemComponent;
 class UAsh_AttributeSet;
 class AWeaponPickUp;
@@ -22,9 +23,8 @@ class ASHSOUL_API AAsh_BaseCharacter : public ACharacter, public IAbilitySystemI
 public:
 	AAsh_BaseCharacter();
 
-	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
-	virtual  UAsh_AttributeSet* GetAttributeSet() const;
-
+	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const;
+	virtual UAsh_AttributeSet* GetAttributeSet() const;
 	AWeapon* GetCurrentWeapon() const;
 
 	// EquipWeapon()：负责把生成的武器装备到角色身上。
@@ -36,6 +36,11 @@ public:
 
 protected:
 	void GiveStartAbilities();
+
+	TSoftObjectPtr<UStartUpAbilityData> GetStartAbilityData()
+	{
+		return CharacterStartUpData;
+	}
 
 private:
 	//可拾取物品
@@ -51,7 +56,8 @@ private:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ash|Weapon",
 		meta=(AllowPrivateAccess="true"))
 	TObjectPtr<AWeapon> CurrentWeapon;
-	
-	
-	
+
+	//创建玩家和敌人都需要的数据DataAsset
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="CharacterData", meta=(AllowPrivateAccess="true"))
+	TSoftObjectPtr<UStartUpAbilityData> CharacterStartUpData;
 };

@@ -23,6 +23,11 @@ UAbilitySystemComponent* AAsh_BaseCharacter::GetAbilitySystemComponent() const
 	return nullptr;
 }
 
+UAsh_AttributeSet* AAsh_BaseCharacter::GetAttributeSet() const
+{
+	return	nullptr;
+}
+
 AWeapon* AAsh_BaseCharacter::GetCurrentWeapon() const
 {
 	return CurrentWeapon;

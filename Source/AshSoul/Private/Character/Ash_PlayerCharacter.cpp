@@ -3,8 +3,10 @@
 
 #include "Character/Ash_PlayerCharacter.h"
 
+#include "AshGameplayAbility/Ash_AbilitySystemComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "DataAssets/StartUpAbilityData.h"
 #include "DebugHelper/DebugHelper.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerState.h"
@@ -56,15 +58,29 @@ UAsh_AttributeSet* AAsh_PlayerCharacter::GetAttributeSet() const
 {
 	AAsh_PlayerState* Ash_PlayerState = Cast<AAsh_PlayerState>(GetPlayerState());
 	if (!Ash_PlayerState)return nullptr;
-	return  Ash_PlayerState->GetAttributeSet();
+	return Ash_PlayerState->GetAttributeSet();
 }
 
 void AAsh_PlayerCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
-	if (!IsValid(GetAbilitySystemComponent()) || !HasAuthority())return;
-	GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(), this);
-	GiveStartAbilities();
+	//初始化能力
+	if (GetStartAbilityData().IsNull())
+	{
+		UE_LOG(LogTemp, Warning,
+		       TEXT("[%s] CharacterStartUpData is null!"),
+		       *GetNameSafe(this));
+		return;
+	}
+	if (UStartUpAbilityData* StartUpAbilityData = GetStartAbilityData().LoadSynchronous())
+	{
+		StartUpAbilityData->
+			GiveToAbilitySystemComponent(Cast<UAsh_AbilitySystemComponent>(GetAbilitySystemComponent()));
+	}
+
+	// if (!IsValid(GetAbilitySystemComponent()) || !HasAuthority())return;
+	// GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(), this);
+	// GiveStartAbilities();
 }
 
 void AAsh_PlayerCharacter::OnRep_PlayerState()

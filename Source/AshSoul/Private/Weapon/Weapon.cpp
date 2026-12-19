@@ -16,7 +16,7 @@ AWeapon::AWeapon()
 	SetRootComponent(WeaponMesh);
 	WeaponCollisionBox = CreateDefaultSubobject<UBoxComponent>("BoxComponent");
 	WeaponCollisionBox->SetupAttachment(WeaponMesh);
-
+	//WeaponCollisionBox->SetBoxExtent(FVector(20.f));
 	WeaponCollisionBox->SetBoxExtent(FVector(20.f));
 	WeaponCollisionBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }

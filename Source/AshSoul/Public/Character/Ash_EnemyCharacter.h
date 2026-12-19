@@ -18,9 +18,7 @@ public:
 	virtual UAbilitySystemComponent*
 	GetAbilitySystemComponent() const override;
 
-	virtual UAsh_AttributeSet*
-	GetAttributeSet() const override;
-
+	virtual UAsh_AttributeSet* GetAttributeSet() const override;
 protected:
 	virtual void BeginPlay() override;
 
