@@ -1,23 +1,21 @@
-
-# Unreal Engine generated files
+# Unreal Engine
 Binaries/
 DerivedDataCache/
 Intermediate/
 Saved/
 
-# IDE generated files
-.vs/
+# IDE
 .idea/
+.vs/
 .vscode/
-
-# Visual Studio solutions
 *.sln
 *.slnx
 *.suo
-*.VC.db
-*.VC.VC.opendb
 .vsconfig
 
-# OS temporary files
+# Unreal assets - 暂时不上传
+Content/
+
+# OS
 .DS_Store
 Thumbs.db
