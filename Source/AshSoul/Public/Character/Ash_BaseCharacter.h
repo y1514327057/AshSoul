@@ -23,10 +23,7 @@ public:
 	AAsh_BaseCharacter();
 
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
-	FORCEINLINE UAsh_AttributeSet* GetAttributeSet() const
-	{
-		return AttributeSet;
-	}
+	virtual  UAsh_AttributeSet* GetAttributeSet() const;
 
 	AWeapon* GetCurrentWeapon() const;
 
@@ -54,11 +51,7 @@ private:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ash|Weapon",
 		meta=(AllowPrivateAccess="true"))
 	TObjectPtr<AWeapon> CurrentWeapon;
-
-
-	UPROPERTY(EditDefaultsOnly, Category="Ash|Abilities")
-	TObjectPtr<UAsh_AbilitySystemComponent> AbilitySystemComponent;
-
-	UPROPERTY(EditDefaultsOnly, Category="Ash|Abilities")
-	TObjectPtr<UAsh_AttributeSet> AttributeSet;
+	
+	
+	
 };

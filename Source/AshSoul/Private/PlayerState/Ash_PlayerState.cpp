@@ -4,10 +4,11 @@
 #include "PlayerState/Ash_PlayerState.h"
 
 #include "AbilitySystemComponent.h"
+#include "AshGameplayAbility/Ash_AbilitySystemComponent.h"
 
 AAsh_PlayerState::AAsh_PlayerState()
 {
-	AbilitySystemComponent = CreateDefaultSubobject<UAbilitySystemComponent>("AbilitySystemComponent");
+	AbilitySystemComponent = CreateDefaultSubobject<UAsh_AbilitySystemComponent>("AbilitySystemComponent");
 	AbilitySystemComponent->SetIsReplicated(true);
 	AbilitySystemComponent->SetReplicationMode(EGameplayEffectReplicationMode::Mixed);
 }

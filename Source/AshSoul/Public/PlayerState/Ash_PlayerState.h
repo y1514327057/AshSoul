@@ -7,6 +7,7 @@
 #include "GameFramework/PlayerState.h"
 #include "Ash_PlayerState.generated.h"
 
+class UAsh_AbilitySystemComponent;
 class UAsh_AttributeSet;
 class UAbilitySystemComponent;
 /**
@@ -20,11 +21,16 @@ class ASHSOUL_API AAsh_PlayerState : public APlayerState,public IAbilitySystemIn
 public:
 	AAsh_PlayerState();
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+	UAsh_AttributeSet* GetAttributeSet() const
+	{
+		return AttributeSet;
+	}
+
 private:
 	UPROPERTY(VisibleAnywhere, Category="Ash|Abilities")
-	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
+	TObjectPtr<UAsh_AbilitySystemComponent> AbilitySystemComponent;
 	
 	
-	UPROPERTY(EditDefaultsOnly, Category="Ash|Abilities")
+	UPROPERTY(VisibleAnywhere, Category="Ash|Abilities")
 	TObjectPtr<UAsh_AttributeSet> AttributeSet;
 };

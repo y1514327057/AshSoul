@@ -34,7 +34,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<UInputMappingContext> InputMappingContext;
 		
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta=(TitleOverride="InputAction"))
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta=(TitleOverride="InputTag"))
 	TArray<FAshInputActionConfig> NativeInputActions;
 	
 	

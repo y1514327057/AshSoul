@@ -16,10 +16,29 @@ class UInputMappingContext;
  * 
  */
 UCLASS()
+
 class ASHSOUL_API AAsh_Controller : public APlayerController
 {
 	GENERATED_BODY()
+	/**
+* UE 引用类型选择
+你引用的是类，还是对象/资源？
 
+类（UClass）
+
+立即使用：TSubclassOf
+
+按需加载：TSoftClassPtr
+
+
+对象 / 资源	
+
+保持硬引用：TObjectPtr
+
+按需加载：TSoftObjectPtr
+
+仅观察存活对象：TWeakObjectPtr
+	 */
 public:
 	AAsh_Controller();
 	virtual void BeginPlay() override;
@@ -36,10 +55,4 @@ private:
 	void Input_Look(const FInputActionValue& InputValue);
 #pragma endregion
 	
-	// void Input_Heal();
-	// void Input_Attack();
-	// void Input_Dodge();
-	// void ActiveAbility(const FGameplayTag& AbilityTag) const;
-	//
-	// void Input_PickUp();
 };

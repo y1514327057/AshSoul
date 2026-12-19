@@ -5,6 +5,7 @@
 
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "DebugHelper/DebugHelper.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerState.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -51,6 +52,13 @@ UAbilitySystemComponent* AAsh_PlayerCharacter::GetAbilitySystemComponent() const
 	return Ash_PlayerState->GetAbilitySystemComponent();
 }
 
+UAsh_AttributeSet* AAsh_PlayerCharacter::GetAttributeSet() const
+{
+	AAsh_PlayerState* Ash_PlayerState = Cast<AAsh_PlayerState>(GetPlayerState());
+	if (!Ash_PlayerState)return nullptr;
+	return  Ash_PlayerState->GetAttributeSet();
+}
+
 void AAsh_PlayerCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
@@ -70,4 +78,5 @@ void AAsh_PlayerCharacter::OnRep_PlayerState()
 void AAsh_PlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+	DebugHelper::Print("Player Character BeginPlay");
 }

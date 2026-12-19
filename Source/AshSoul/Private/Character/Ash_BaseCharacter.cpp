@@ -16,13 +16,11 @@ AAsh_BaseCharacter::AAsh_BaseCharacter()
 	PrimaryActorTick.bCanEverTick = true;
 
 	GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
-	AbilitySystemComponent = CreateDefaultSubobject<UAsh_AbilitySystemComponent>("AbilitySystemComponent");
-	AttributeSet = CreateDefaultSubobject<UAsh_AttributeSet>("AttributeSet");
 }
 
 UAbilitySystemComponent* AAsh_BaseCharacter::GetAbilitySystemComponent() const
 {
-	return AbilitySystemComponent;
+	return nullptr;
 }
 
 AWeapon* AAsh_BaseCharacter::GetCurrentWeapon() const

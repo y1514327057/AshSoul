@@ -12,14 +12,4 @@ class ASHSOUL_API UAsh_AbilitySystemComponent : public UAbilitySystemComponent
 {
 	GENERATED_BODY()
 
-public:
-	// Sets default values for this component's properties
-	UAsh_AbilitySystemComponent();
-
-protected:
-	// Called when the game starts
-	virtual void BeginPlay() override;
-
-public:
-
 };

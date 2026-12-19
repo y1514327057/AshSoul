@@ -12,10 +12,22 @@ class ASHSOUL_API AAsh_EnemyCharacter : public AAsh_BaseCharacter
 	GENERATED_BODY()
 
 public:
-
 	AAsh_EnemyCharacter();
-protected:	
 
+
+	virtual UAbilitySystemComponent*
+	GetAbilitySystemComponent() const override;
+
+	virtual UAsh_AttributeSet*
+	GetAttributeSet() const override;
+
+protected:
 	virtual void BeginPlay() override;
 
+private:
+	UPROPERTY(VisibleAnywhere, Category="Ash|Abilities")
+	TObjectPtr<UAsh_AbilitySystemComponent> AbilitySystemComponent;
+
+	UPROPERTY(VisibleAnywhere, Category="Ash|Abilities")
+	TObjectPtr<UAsh_AttributeSet> AttributeSet;
 };

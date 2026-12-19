@@ -4,6 +4,7 @@
 #include "DataAssets/StartUpAbilityData.h"
 
 #include "AshGameplayAbility/Ash_AbilitySystemComponent.h"
+#include "AshGameplayAbility/Ash_GameplayAbility.h"
 
 void UStartUpAbilityData::GiveToAbilitySystemComponent(TObjectPtr<UAsh_AbilitySystemComponent> ASCToGive,
                                                        int32 ApplyLevel)
@@ -21,8 +22,7 @@ void UStartUpAbilityData::GrantAbilities(TArray<TSubclassOf<UAsh_GameplayAbility
 	for (const auto& GrantAbility : InAbilitiesToGive)
 	{
 		if (!GrantAbility)continue;
-		FGameplayAbilitySpec AbilitySpec(GrantAbility);
-		InAbilitiesToGive->geta
-		ASCComponent->GiveAbility( )
+		FGameplayAbilitySpec AbilitySpec(GrantAbility, ApplyLevel);
+		ASCComponent->GiveAbility(AbilitySpec);
 	}
 }
