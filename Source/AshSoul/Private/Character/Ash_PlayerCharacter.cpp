@@ -64,6 +64,9 @@ UAsh_AttributeSet* AAsh_PlayerCharacter::GetAttributeSet() const
 void AAsh_PlayerCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
+	if (!IsValid(GetAbilitySystemComponent()) || !HasAuthority())return;
+	GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(), this);
+
 	//初始化能力
 	if (GetStartAbilityData().IsNull())
 	{
@@ -77,10 +80,7 @@ void AAsh_PlayerCharacter::PossessedBy(AController* NewController)
 		StartUpAbilityData->
 			GiveToAbilitySystemComponent(Cast<UAsh_AbilitySystemComponent>(GetAbilitySystemComponent()));
 	}
-
-	// if (!IsValid(GetAbilitySystemComponent()) || !HasAuthority())return;
-	// GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(), this);
-	// GiveStartAbilities();
+	
 }
 
 void AAsh_PlayerCharacter::OnRep_PlayerState()

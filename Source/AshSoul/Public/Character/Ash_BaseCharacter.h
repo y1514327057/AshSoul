@@ -27,12 +27,6 @@ public:
 	virtual UAsh_AttributeSet* GetAttributeSet() const;
 	AWeapon* GetCurrentWeapon() const;
 
-	// EquipWeapon()：负责把生成的武器装备到角色身上。
-	void EquipWeapon(AWeapon* NewWeapon);
-	//拾取武器
-	void SetOverlappingPickUp(AWeaponPickUp* NewPickUp);
-	//PickUpWeapon()：决定是否拾取、向拾取物发起拾取请求。
-	void PickUpWeapon();
 
 protected:
 	void GiveStartAbilities();
@@ -43,10 +37,6 @@ protected:
 	}
 
 private:
-	//可拾取物品
-	UPROPERTY()
-	TObjectPtr<AWeaponPickUp> OverlappingPickUp;
-
 	//初始能力激活
 	//默认能力
 	UPROPERTY(EditDefaultsOnly, Category="Ash|Abilities")

@@ -10,9 +10,8 @@
 class UAsh_AbilitySystemComponent;
 class UAsh_AttributeSet;
 class UAbilitySystemComponent;
-/**
- * 
- */
+
+
 UCLASS()
 class ASHSOUL_API AAsh_PlayerState : public APlayerState,public IAbilitySystemInterface
 {

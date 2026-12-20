@@ -38,7 +38,7 @@ void AAsh_Controller::SetupInputComponent()
 		UEnhancedInputLocalPlayerSubsystem>(LocalPlayer);
 
 	check(EnhancedInputLocalPlayerSubsystem);
-	
+
 	EnhancedInputLocalPlayerSubsystem->AddMappingContext(InputConfigData->InputMappingContext, 0);
 	UAshInputComponent* AshInputComponent =
 		CastChecked<UAshInputComponent>(InputComponent);
@@ -50,8 +50,7 @@ void AAsh_Controller::SetupInputComponent()
 	AshInputComponent->BindNativeInputAction(InputConfigData, AshSoulInputTags::Input_Move, ETriggerEvent::Triggered,
 	                                         this, &ThisClass::Input_Move);
 	AshInputComponent->BindNativeInputAction(InputConfigData, AshSoulInputTags::Input_Look, ETriggerEvent::Triggered,
-										 this, &ThisClass::Input_Look);
-
+	                                         this, &ThisClass::Input_Look);
 }
 
 void AAsh_Controller::Input_Jump()
@@ -65,6 +64,8 @@ void AAsh_Controller::Input_Jump()
 void AAsh_Controller::Input_Move(const FInputActionValue& InputValue)
 {
 	const FVector2D InputAxisValue = InputValue.Get<FVector2D>();
+	UE_LOG(LogTemp, Warning, TEXT("Move X=%.2f Y=%.2f"),
+	       InputAxisValue.X, InputAxisValue.Y);
 	const FRotator ControlPlayerRotation = GetControlRotation();
 	const FRotator YawRotation(0.f, ControlPlayerRotation.Yaw, 0.f);
 
