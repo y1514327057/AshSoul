@@ -6,6 +6,7 @@
 #include "Ash_BaseCharacter.h"
 #include "Ash_PlayerCharacter.generated.h"
 
+class UPlayerCombatComponent;
 class UCameraComponent;
 class USpringArmComponent;
 
@@ -37,5 +38,6 @@ private:
 		meta=(AllowPrivateAccess="true"))
 	TObjectPtr<UCameraComponent> FollowCamera;
 	
-	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Combat",meta=(AllowPrivateAccess="true"))
+	TObjectPtr<UPlayerCombatComponent>PlayerCombatComponent;
 };

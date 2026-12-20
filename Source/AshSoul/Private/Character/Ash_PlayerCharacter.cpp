@@ -5,6 +5,8 @@
 
 #include "AshGameplayAbility/Ash_AbilitySystemComponent.h"
 #include "Camera/CameraComponent.h"
+#include "Component/CombatComponent/PlayerCombatComponent.h"
+
 #include "Components/CapsuleComponent.h"
 #include "DataAssets/StartUpAbilityData.h"
 #include "DebugHelper/DebugHelper.h"
@@ -45,6 +47,10 @@ AAsh_PlayerCharacter::AAsh_PlayerCharacter()
 	);
 
 	FollowCamera->bUsePawnControlRotation = false;
+	
+	
+	PlayerCombatComponent=CreateDefaultSubobject<UPlayerCombatComponent>(TEXT("PlayerCombat"));
+
 }
 
 UAbilitySystemComponent* AAsh_PlayerCharacter::GetAbilitySystemComponent() const
@@ -75,12 +81,13 @@ void AAsh_PlayerCharacter::PossessedBy(AController* NewController)
 		       *GetNameSafe(this));
 		return;
 	}
+	//懒加载
+	//按需同步加载能力配置资产，然后把配置里的能力授予角色
 	if (UStartUpAbilityData* StartUpAbilityData = GetStartAbilityData().LoadSynchronous())
 	{
 		StartUpAbilityData->
 			GiveToAbilitySystemComponent(Cast<UAsh_AbilitySystemComponent>(GetAbilitySystemComponent()));
 	}
-	
 }
 
 void AAsh_PlayerCharacter::OnRep_PlayerState()

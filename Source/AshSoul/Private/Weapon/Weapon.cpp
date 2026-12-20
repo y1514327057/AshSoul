@@ -13,6 +13,9 @@ AWeapon::AWeapon()
 	PrimaryActorTick.bCanEverTick = false;
 
 	WeaponMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WeaponMesh"));
+	//关闭碰撞，否则会和角色Mesh发生挤压
+	WeaponMesh->SetCollisionProfileName(TEXT("NoCollision"));
+	WeaponMesh->SetSimulatePhysics(false);
 	SetRootComponent(WeaponMesh);
 	WeaponCollisionBox = CreateDefaultSubobject<UBoxComponent>("BoxComponent");
 	WeaponCollisionBox->SetupAttachment(WeaponMesh);
