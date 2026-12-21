@@ -7,6 +7,8 @@
 #include "Ash_GameplayAbility.generated.h"
 
 
+class UPawnCombatComponent;
+
 UENUM(BlueprintType)
 enum class EAshAbilityType : uint8
 {
@@ -26,7 +28,12 @@ protected:
 	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 	                        const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility,
 	                        bool bWasCancelled) override;
-	
-	UPROPERTY(EditDefaultsOnly,Category="Ability")
-	EAshAbilityType AshAbilityType= EAshAbilityType::OnTrigger;
+
+	UPROPERTY(EditDefaultsOnly, Category="Ability")
+	EAshAbilityType AshAbilityType = EAshAbilityType::OnTrigger;
+
+
+	// Pure 是“纯”的意思，BlueprintPure 表示把函数暴露为蓝图中的“纯函数节点”。
+	UFUNCTION(BlueprintPure, Category="Ability")
+	UPawnCombatComponent* GetPawnCombatComponent() const;
 };

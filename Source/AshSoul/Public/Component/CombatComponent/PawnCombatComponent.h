@@ -3,9 +3,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "PawnExtensionComponentBase.h"
 #include "PawnCombatComponent.generated.h"
 
+
+struct FGameplayTag;
+class AWeapon;
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class ASHSOUL_API UPawnCombatComponent : public UPawnExtensionComponentBase
@@ -13,15 +17,27 @@ class ASHSOUL_API UPawnCombatComponent : public UPawnExtensionComponentBase
 	GENERATED_BODY()
 
 public:
-	// Sets default values for this component's properties
-	UPawnCombatComponent();
+	// 登记已经生成的武器
+	UFUNCTION(BlueprintCallable, Category = "Ash|Combat")
+	void RegisterSpawnedWeapon(
+		FGameplayTag InWeaponTagToRegister,
+		AWeapon* InWeaponToRegister, bool bRegisterAsEquippedWeapon);
 
-protected:
-	// Called when the game starts
-	virtual void BeginPlay() override;
 
-public:
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
-	                           FActorComponentTickFunction* ThisTickFunction) override;
+	// 根据 Tag 查找角色携带的武器
+	UFUNCTION(BlueprintCallable, Category = "Ash|Combat")
+	AWeapon* GetCharacterCarriedWeaponByTag(
+		FGameplayTag InWeaponTagToGet
+	) const;
+
+	// 当前装备武器的标识
+	UPROPERTY(BlueprintReadWrite, Category = "Ash|Combat")
+	FGameplayTag CurrentEquippedWeaponTag;
+
+	// 获取当前装备的武器
+	UFUNCTION(BlueprintCallable, Category = "Ash|Combat")
+	AWeapon* GetCharacterCurrentEquippedWeapon() const;
+
+private:
+	TMap<FGameplayTag, TObjectPtr<AWeapon>> CharacterCarriedWeaponMap;
 };

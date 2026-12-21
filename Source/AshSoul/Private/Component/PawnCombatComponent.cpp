@@ -2,35 +2,56 @@
 
 
 #include "Component/CombatComponent/PawnCombatComponent.h"
+#include "Weapon/Weapon.h"
+#include "DebugHelper/DebugHelper.h"
 
 
-// Sets default values for this component's properties
-UPawnCombatComponent::UPawnCombatComponent()
+void UPawnCombatComponent::RegisterSpawnedWeapon(FGameplayTag InWeaponTagToRegister, AWeapon* InWeaponToRegister,
+                                                 bool bRegisterAsEquippedWeapon)
 {
-	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
-	// off to improve performance if you don't need them.
-	PrimaryComponentTick.bCanEverTick = true;
+	//检查是否 重复登记
+	checkf(
+		!CharacterCarriedWeaponMap.Contains(InWeaponTagToRegister),
+		TEXT("A weapon with tag %s has already been registered."),
+		*InWeaponTagToRegister.ToString()
+	);
+	//检查是否有效
+	check(InWeaponToRegister);
+	// TMap 中，两者都可以添加键值对。区别主要在于 Emplace() 可以利用传入的参数直接构造容器元素，某些情况下减少临时对象或拷贝。 
+	CharacterCarriedWeaponMap.Emplace(
+		InWeaponTagToRegister,
+		InWeaponToRegister
+	);
 
-	// ...
+	if (bRegisterAsEquippedWeapon)
+	{
+		CurrentEquippedWeaponTag = InWeaponTagToRegister;
+	}
+	const FString WeaponString = FString::Printf(
+		TEXT("A weapon named: %s has been registered using the tag %s"),
+		*InWeaponToRegister->GetName(),
+		*InWeaponTagToRegister.ToString()
+	);
+	DebugHelper::Print(WeaponString);
 }
 
-
-// Called when the game starts
-void UPawnCombatComponent::BeginPlay()
+AWeapon* UPawnCombatComponent::GetCharacterCarriedWeaponByTag(FGameplayTag InWeaponTagToGet) const
 {
-	Super::BeginPlay();
+	if (const auto* FoundWeapon =
+		CharacterCarriedWeaponMap.Find(InWeaponTagToGet))
+	{
+		return FoundWeapon->Get();
+	}
 
-	// ...
-	
+	return nullptr;
 }
 
-
-// Called every frame
-void UPawnCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType,
-                                         FActorComponentTickFunction* ThisTickFunction)
+AWeapon* UPawnCombatComponent::GetCharacterCurrentEquippedWeapon() const
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	if (!CurrentEquippedWeaponTag.IsValid())
+	{
+		return nullptr;
+	}
 
-	// ...
+	return GetCharacterCarriedWeaponByTag(CurrentEquippedWeaponTag);
 }
-

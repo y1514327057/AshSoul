@@ -4,6 +4,7 @@
 #include "AshGameplayAbility/Ash_GameplayAbility.h"
 
 #include "AbilitySystemComponent.h"
+#include "Component/CombatComponent/PawnCombatComponent.h"
 
 void UAsh_GameplayAbility::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec)
 {
@@ -30,4 +31,9 @@ void UAsh_GameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle,
 			ActorInfo->AbilitySystemComponent->ClearAbility(Handle);
 		}
 	}
+}
+
+UPawnCombatComponent* UAsh_GameplayAbility::GetPawnCombatComponent() const
+{
+	return GetAvatarActorFromActorInfo()->FindComponentByClass<UPawnCombatComponent>();
 }
