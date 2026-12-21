@@ -49,3 +49,8 @@ AAsh_EnemyCharacter::GetAttributeSet() const
 {
 	return AttributeSet.Get();
 }
+
+UPawnCombatComponent* AAsh_EnemyCharacter::GetPawnCombatComponent() const
+{
+	return Super::GetPawnCombatComponent();
+}

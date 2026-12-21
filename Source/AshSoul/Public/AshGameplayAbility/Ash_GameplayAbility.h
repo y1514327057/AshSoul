@@ -7,6 +7,7 @@
 #include "Ash_GameplayAbility.generated.h"
 
 
+class AAsh_Controller;
 class UPawnCombatComponent;
 
 UENUM(BlueprintType)
@@ -36,4 +37,9 @@ protected:
 	// Pure 是“纯”的意思，BlueprintPure 表示把函数暴露为蓝图中的“纯函数节点”。
 	UFUNCTION(BlueprintPure, Category="Ability")
 	UPawnCombatComponent* GetPawnCombatComponent() const;
+	
+	UFUNCTION(BlueprintPure, Category="Ability")
+	UAsh_GameplayAbility* GetAsh_GameplayAbility() const;
+	
+	
 };

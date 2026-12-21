@@ -97,6 +97,11 @@ void AAsh_PlayerCharacter::OnRep_PlayerState()
 	GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(), this);
 }
 
+UPawnCombatComponent* AAsh_PlayerCharacter::GetPawnCombatComponent() const
+{
+	return PlayerCombatComponent;
+}
+
 
 void AAsh_PlayerCharacter::BeginPlay()
 {

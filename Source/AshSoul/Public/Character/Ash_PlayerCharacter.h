@@ -25,7 +25,9 @@ public:
 	//客户端网络复制时
 	//玩家状态同步 用于客户端，当 Character 的 PlayerState 属性通过网络复制发生更新时执行。
 	virtual void OnRep_PlayerState() override;
-
+	
+	virtual UPawnCombatComponent* GetPawnCombatComponent() const override;
+	
 protected:
 	virtual void BeginPlay() override;
 

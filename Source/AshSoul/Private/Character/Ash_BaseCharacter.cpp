@@ -24,12 +24,17 @@ UAbilitySystemComponent* AAsh_BaseCharacter::GetAbilitySystemComponent() const
 
 UAsh_AttributeSet* AAsh_BaseCharacter::GetAttributeSet() const
 {
-	return	nullptr;
+	return nullptr;
 }
 
 AWeapon* AAsh_BaseCharacter::GetCurrentWeapon() const
 {
 	return CurrentWeapon;
+}
+
+UPawnCombatComponent* AAsh_BaseCharacter::GetPawnCombatComponent() const
+{
+	return nullptr;;
 }
 
 void AAsh_BaseCharacter::GiveStartAbilities()

@@ -20,6 +20,8 @@ public:
 
 	virtual UAsh_AttributeSet* GetAttributeSet() const override;
 	
+	virtual UPawnCombatComponent* GetPawnCombatComponent() const override;
+	
 protected:
 	virtual void BeginPlay() override;
 

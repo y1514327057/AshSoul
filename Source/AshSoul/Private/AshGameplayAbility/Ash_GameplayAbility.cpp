@@ -37,3 +37,9 @@ UPawnCombatComponent* UAsh_GameplayAbility::GetPawnCombatComponent() const
 {
 	return GetAvatarActorFromActorInfo()->FindComponentByClass<UPawnCombatComponent>();
 }
+
+UAsh_GameplayAbility* UAsh_GameplayAbility::GetAsh_GameplayAbility() const
+{
+	return Cast<UAsh_GameplayAbility>(CurrentActorInfo->AbilitySystemComponent);
+}
+

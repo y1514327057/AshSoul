@@ -8,6 +8,7 @@
 #include "GameFramework/Character.h"
 #include "Ash_BaseCharacter.generated.h"
 
+class UPawnCombatComponent;
 class UStartUpAbilityData;
 class UAsh_AbilitySystemComponent;
 class UAsh_AttributeSet;
@@ -27,6 +28,7 @@ public:
 	virtual UAsh_AttributeSet* GetAttributeSet() const;
 	AWeapon* GetCurrentWeapon() const;
 
+	virtual UPawnCombatComponent* GetPawnCombatComponent() const;
 
 protected:
 	void GiveStartAbilities();
