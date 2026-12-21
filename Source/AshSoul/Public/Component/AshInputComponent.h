@@ -24,10 +24,25 @@ public:
 	{
 		checkf(InputConfigData, TEXT("InputConfig is null"));
 
-		if (
-			TObjectPtr<UInputAction> InputAction = InputConfigData->FindNativeInputAction(InputTag))
+		if (TObjectPtr<UInputAction> InputAction = InputConfigData->FindNativeInputAction(InputTag))
 		{
-			BindAction(InputAction,TriggerEvent,ContextObject,Callback);
+			BindAction(InputAction, TriggerEvent, ContextObject, Callback);
+		}
+	}
+
+	template <class UserObject, typename CallbackFunc>
+	void BindAbilityInputAction(const TObjectPtr<UInputConfigData> InputConfigData, const FGameplayTag InputTag,
+	                            ETriggerEvent TriggerEvent, UserObject* ContextObject,
+	                            const CallbackFunc InputPressedCallback, const CallbackFunc InputReleaseCallback)
+	{
+		checkf(InputConfigData, TEXT("InputConfig is null"));
+		for (const auto& InputAction : InputConfigData->AbilityInputActions)
+		{
+			if (!InputAction.IsValid())continue;
+			BindAction(InputAction.InputAction, ETriggerEvent::Started, ContextObject, InputPressedCallback,
+			           InputAction.InputTag);
+			BindAction(InputAction.InputAction, ETriggerEvent::Completed, ContextObject, InputAction.InputTag,
+					   InputPressedCallback);
 		}
 	}
 };

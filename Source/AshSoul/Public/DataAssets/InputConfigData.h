@@ -22,8 +22,12 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<UInputAction> InputAction;
-};
 
+	bool IsValid() const
+	{
+		return InputTag.IsValid() && InputAction;
+	}
+};
 
 UCLASS()
 class ASHSOUL_API UInputConfigData : public UDataAsset
@@ -33,10 +37,13 @@ class ASHSOUL_API UInputConfigData : public UDataAsset
 public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<UInputMappingContext> InputMappingContext;
-		
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta=(TitleOverride="InputTag"))
+	//基础操作输入
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta=(TitleProperty="InputTag"))
 	TArray<FAshInputActionConfig> NativeInputActions;
-	
-	
+
 	TObjectPtr<UInputAction> FindNativeInputAction(const FGameplayTag& GameplayTag);
+
+	//能力操作输入
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta=(TitleProperty="InputTag"))
+	TArray<FAshInputActionConfig> AbilityInputActions;
 };
