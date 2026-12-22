@@ -24,10 +24,6 @@ AWeapon::AWeapon()
 	WeaponCollisionBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
-UWeaponData* AWeapon::GetWeaponData() const
-{
-	return WeaponData;
-}
 
 UStaticMeshComponent* AWeapon::GetWeaponMesh() const
 {

@@ -31,7 +31,6 @@ public:
 	virtual UPawnCombatComponent* GetPawnCombatComponent() const;
 
 protected:
-	void GiveStartAbilities();
 
 	TSoftObjectPtr<UStartUpAbilityData> GetStartAbilityData()
 	{
@@ -39,15 +38,6 @@ protected:
 	}
 
 private:
-	//初始能力激活
-	//默认能力
-	UPROPERTY(EditDefaultsOnly, Category="Ash|Abilities")
-	TArray<TSubclassOf<UGameplayAbility>> StartAbilities;
-
-	// 当前装备的武器
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ash|Weapon",
-		meta=(AllowPrivateAccess="true"))
-	TObjectPtr<AWeapon> CurrentWeapon;
 
 	//创建玩家和敌人都需要的数据DataAsset
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="CharacterData", meta=(AllowPrivateAccess="true"))

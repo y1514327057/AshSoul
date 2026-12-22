@@ -30,11 +30,7 @@ void AAsh_EnemyCharacter::BeginPlay()
 	Super::BeginPlay();
 
 	AbilitySystemComponent->InitAbilityActorInfo(this, this);
-
-	if (HasAuthority())
-	{
-		GiveStartAbilities();
-	}
+	
 }
 
 

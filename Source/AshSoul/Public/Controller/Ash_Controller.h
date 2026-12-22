@@ -48,11 +48,15 @@ private:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="InputComponentData", meta=(AllowPrivateAccess="true"))
 	TObjectPtr<UInputConfigData> InputConfigData;
 
-
+	//基础移动
 #pragma region
 	void Input_Jump();
 	void Input_Move(const FInputActionValue& InputValue);
 	void Input_Look(const FInputActionValue& InputValue);
 #pragma endregion
-	
+	//能力输入
+#pragma region
+	void AbilityInputPressed(FGameplayTag InputTag);
+	void AbilityInputReleased(FGameplayTag InputTag);
+#pragma endregion
 };

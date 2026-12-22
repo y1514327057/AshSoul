@@ -8,6 +8,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "GameFramework/Character.h"
 #include "AbilitySystemComponent.h"
+#include "AshGameplayAbility/Ash_AbilitySystemComponent.h"
 #include "AshTags/AshTags.h"
 #include "AshTags/InputTags.h"
 #include "Character/Ash_BaseCharacter.h"
@@ -51,6 +52,9 @@ void AAsh_Controller::SetupInputComponent()
 	                                         this, &ThisClass::Input_Move);
 	AshInputComponent->BindNativeInputAction(InputConfigData, AshSoulInputTags::Input_Look, ETriggerEvent::Triggered,
 	                                         this, &ThisClass::Input_Look);
+
+	AshInputComponent->BindAbilityInputAction(InputConfigData, this, &ThisClass::AbilityInputPressed,
+	                                          &ThisClass::AbilityInputReleased);
 }
 
 void AAsh_Controller::Input_Jump()
@@ -64,8 +68,6 @@ void AAsh_Controller::Input_Jump()
 void AAsh_Controller::Input_Move(const FInputActionValue& InputValue)
 {
 	const FVector2D InputAxisValue = InputValue.Get<FVector2D>();
-	UE_LOG(LogTemp, Warning, TEXT("Move X=%.2f Y=%.2f"),
-	       InputAxisValue.X, InputAxisValue.Y);
 	const FRotator ControlPlayerRotation = GetControlRotation();
 	const FRotator YawRotation(0.f, ControlPlayerRotation.Yaw, 0.f);
 
@@ -75,7 +77,7 @@ void AAsh_Controller::Input_Move(const FInputActionValue& InputValue)
 	const FVector RightDirection =
 		FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
 	APawn* ControlledPawn = GetPawn();
- 
+
 	if (ControlledPawn)
 	{
 		ControlledPawn->AddMovementInput(ForwardDirection, InputAxisValue.Y);
@@ -88,4 +90,42 @@ void AAsh_Controller::Input_Look(const FInputActionValue& InputValue)
 	const FVector2D InputAxisValue = InputValue.Get<FVector2D>();
 	AddYawInput(InputAxisValue.X);
 	AddPitchInput(InputAxisValue.Y);
+}
+
+void AAsh_Controller::AbilityInputPressed(FGameplayTag InputTag)
+{
+	AAsh_BaseCharacter* AshCharacter =
+		Cast<AAsh_BaseCharacter>(GetPawn());
+	if (!AshCharacter)
+	{
+		return;
+	}
+	UAsh_AbilitySystemComponent* ASC =
+		Cast<UAsh_AbilitySystemComponent>(
+			AshCharacter->GetAbilitySystemComponent());
+
+	if (!ASC)
+	{
+		return;
+	}
+	ASC->AbilityInputTagPressed(InputTag);
+}
+
+void AAsh_Controller::AbilityInputReleased(FGameplayTag InputTag)
+{
+	AAsh_BaseCharacter* AshCharacter =
+	Cast<AAsh_BaseCharacter>(GetPawn());
+	if (!AshCharacter)
+	{
+		return;
+	}
+	UAsh_AbilitySystemComponent* ASC =
+		Cast<UAsh_AbilitySystemComponent>(
+			AshCharacter->GetAbilitySystemComponent());
+
+	if (!ASC)
+	{
+		return;
+	}
+	ASC->AbilityInputTagReleased(InputTag);
 }

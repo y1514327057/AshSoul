@@ -11,5 +11,7 @@ UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class ASHSOUL_API UAsh_AbilitySystemComponent : public UAbilitySystemComponent
 {
 	GENERATED_BODY()
-
+public:
+	void AbilityInputTagPressed(FGameplayTag InputTag);
+	void AbilityInputTagReleased(FGameplayTag InputTag);
 };

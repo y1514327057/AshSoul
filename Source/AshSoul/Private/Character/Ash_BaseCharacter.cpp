@@ -27,22 +27,9 @@ UAsh_AttributeSet* AAsh_BaseCharacter::GetAttributeSet() const
 	return nullptr;
 }
 
-AWeapon* AAsh_BaseCharacter::GetCurrentWeapon() const
-{
-	return CurrentWeapon;
-}
 
 UPawnCombatComponent* AAsh_BaseCharacter::GetPawnCombatComponent() const
 {
 	return nullptr;;
 }
 
-void AAsh_BaseCharacter::GiveStartAbilities()
-{
-	if (!GetAbilitySystemComponent())return;
-	for (auto& Ability : StartAbilities)
-	{
-		FGameplayAbilitySpec GameplayAbilitySpec = FGameplayAbilitySpec(Ability);
-		GetAbilitySystemComponent()->GiveAbility(GameplayAbilitySpec);
-	}
-}

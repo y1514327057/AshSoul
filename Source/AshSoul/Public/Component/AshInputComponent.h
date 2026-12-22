@@ -31,18 +31,27 @@ public:
 	}
 
 	template <class UserObject, typename CallbackFunc>
-	void BindAbilityInputAction(const TObjectPtr<UInputConfigData> InputConfigData, const FGameplayTag InputTag,
-	                            ETriggerEvent TriggerEvent, UserObject* ContextObject,
+	void BindAbilityInputAction(const TObjectPtr<UInputConfigData> InputConfigData,
+	                            UserObject* ContextObject,
 	                            const CallbackFunc InputPressedCallback, const CallbackFunc InputReleaseCallback)
 	{
 		checkf(InputConfigData, TEXT("InputConfig is null"));
 		for (const auto& InputAction : InputConfigData->AbilityInputActions)
 		{
 			if (!InputAction.IsValid())continue;
-			BindAction(InputAction.InputAction, ETriggerEvent::Started, ContextObject, InputPressedCallback,
-			           InputAction.InputTag);
-			BindAction(InputAction.InputAction, ETriggerEvent::Completed, ContextObject, InputAction.InputTag,
-					   InputPressedCallback);
+			BindAction(
+				InputAction.InputAction,
+				ETriggerEvent::Started,
+				ContextObject,
+				InputPressedCallback,
+				InputAction.InputTag);
+			BindAction(
+				InputAction.InputAction,
+				ETriggerEvent::Completed,
+				ContextObject,
+				InputReleaseCallback,
+				InputAction.InputTag
+			);
 		}
 	}
 };
