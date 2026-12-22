@@ -113,19 +113,5 @@ void AAsh_Controller::AbilityInputPressed(FGameplayTag InputTag)
 
 void AAsh_Controller::AbilityInputReleased(FGameplayTag InputTag)
 {
-	AAsh_BaseCharacter* AshCharacter =
-	Cast<AAsh_BaseCharacter>(GetPawn());
-	if (!AshCharacter)
-	{
-		return;
-	}
-	UAsh_AbilitySystemComponent* ASC =
-		Cast<UAsh_AbilitySystemComponent>(
-			AshCharacter->GetAbilitySystemComponent());
-
-	if (!ASC)
-	{
-		return;
-	}
-	ASC->AbilityInputTagReleased(InputTag);
+	
 }

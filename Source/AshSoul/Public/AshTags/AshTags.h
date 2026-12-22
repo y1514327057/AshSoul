@@ -5,7 +5,7 @@
 
 namespace AshTags
 {
-	namespace Weapons
+	namespace WeaponsEquipment
 	{
 		ASHSOUL_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Sword);
 	}
@@ -14,5 +14,10 @@ namespace AshTags
 	{
 		ASHSOUL_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(EquipSword);
 		ASHSOUL_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(UnequipSword);
+	}
+	namespace WeaponsEquipment
+	{
+		ASHSOUL_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Equip);
+		ASHSOUL_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Unequip);
 	}
 }

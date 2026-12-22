@@ -39,5 +39,6 @@ public:
 	AWeapon* GetCharacterCurrentEquippedWeapon() const;
 
 private:
+	UPROPERTY(Transient)
 	TMap<FGameplayTag, TObjectPtr<AWeapon>> CharacterCarriedWeaponMap;
 };
