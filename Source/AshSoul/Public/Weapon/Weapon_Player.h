@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Weapon.h"
+#include "AshTypes/AshStructTypes.h"
 #include "Weapon_Player.generated.h"
 
 UCLASS()
@@ -12,14 +13,6 @@ class ASHSOUL_API AWeapon_Player : public AWeapon
 	GENERATED_BODY()
 
 public:
-	// Sets default values for this actor's properties
-	AWeapon_Player();
-
-protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
-
-public:
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category="WeaponData")
+	FAshPlayerWeaponData PlayerWeaponData;
 };

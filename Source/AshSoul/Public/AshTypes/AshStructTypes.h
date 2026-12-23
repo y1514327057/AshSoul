@@ -2,14 +2,17 @@
 
 #pragma once
 
-#include "CoreMinimal.h"
+#include "AshStructTypes.generated.h"
 
-/**
- * 
- */
-class ASHSOUL_API AshStructTypes
+class UAshPlayerLinkedAnimLayer;
+
+USTRUCT(BlueprintType)
+struct FAshPlayerWeaponData
 {
-public:
-	AshStructTypes();
-	~AshStructTypes();
+	GENERATED_BODY()
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon|AnimLayer")
+	TSubclassOf<UAshPlayerLinkedAnimLayer> WeaponAnimLayerToLink;
+	
+	
 };

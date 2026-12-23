@@ -4,8 +4,11 @@
 
 #include "CoreMinimal.h"
 #include "PawnCombatComponent.h"
+#include "Weapon/Weapon_Player.h"
 #include "PlayerCombatComponent.generated.h"
 
+
+class AWeapon_Player;
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class ASHSOUL_API UPlayerCombatComponent : public UPawnCombatComponent
@@ -13,15 +16,9 @@ class ASHSOUL_API UPlayerCombatComponent : public UPawnCombatComponent
 	GENERATED_BODY()
 
 public:
-	// Sets default values for this component's properties
-	UPlayerCombatComponent();
-
-protected:
-	// Called when the game starts
-	virtual void BeginPlay() override;
-
-public:
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
-	                           FActorComponentTickFunction* ThisTickFunction) override;
+	UFUNCTION(BlueprintCallable, Category="Ash|Combat")
+	AWeapon_Player* GetPlayerCarriedWeaponByTag(FGameplayTag InWeaponTag) const
+	{
+		return Cast<AWeapon_Player>(GetCharacterCarriedWeaponByTag(InWeaponTag));
+	};
 };
