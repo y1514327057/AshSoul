@@ -2,3 +2,10 @@
 
 
 #include  "AnimInstance/Player/AshPlayerLinkedAnimLayer.h"
+
+#include "AnimInstance/Player/AshPlayerAnimInstance.h"
+
+UAshPlayerAnimInstance* UAshPlayerLinkedAnimLayer::GetAshPlayerLinkedAnimLayer() const
+{
+	return Cast<UAshPlayerAnimInstance>(GetOwningComponent()->GetAnimInstance());
+}
