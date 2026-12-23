@@ -1,0 +1,4 @@
+CompileFlags:
+  CompilationDatabase: .vscode
+  Add:
+    - /std:c++20

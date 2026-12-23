@@ -31,4 +31,6 @@ protected:
 
 	virtual void GrantAbilities(TArray<TSubclassOf<UAsh_GameplayAbility>> InAbilitiesToGive,
 	                            TObjectPtr<UAsh_AbilitySystemComponent> ASCComponent, int32 ApplyLevel = 1);
+	
+	
 };

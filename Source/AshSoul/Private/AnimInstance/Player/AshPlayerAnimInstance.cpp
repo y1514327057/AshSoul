@@ -11,7 +11,7 @@ void UAshPlayerAnimInstance::NativeInitializeAnimation()
 	Super::NativeInitializeAnimation();
 	if (OwningCharacter)
 	{
-		OwningCharacter = Cast<AAsh_PlayerCharacter>(OwningCharacter);
+		OwningPlayer = Cast<AAsh_PlayerCharacter>(OwningCharacter);
 	}
 }
 
