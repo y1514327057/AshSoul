@@ -3,6 +3,7 @@
 #include "DataAssets/StartUpAbility_PlayerData.h"
 
 #include "AshGameplayAbility/Ash_AbilitySystemComponent.h"
+#include "AshTypes/AshStructTypes.h"
 
 void UStartUpAbility_PlayerData::GiveToAbilitySystemComponent(
     TObjectPtr<UAsh_AbilitySystemComponent> ASCToGive, int32 ApplyLevel) {

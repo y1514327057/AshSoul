@@ -7,26 +7,11 @@
 #include "StartUpAbilityData.h"
 #include "AshGameplayAbility/Ash_GameplayAbility.h"
 #include "StartUpAbility_PlayerData.generated.h"
+struct FAshPlayerAbilitySet;
 class UAsh_Player_GameplayAbility;
 /**
  * 
  */
-USTRUCT(BlueprintType)
-struct FAshPlayerAbilitySet
-{
-	GENERATED_BODY()
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta=(Categories="InputTag"))
-	FGameplayTag InputTag;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
-	TSubclassOf<UAsh_GameplayAbility> AbilityToGrant;
-
-
-	bool IsValid() const
-	{
-		return InputTag.IsValid() && AbilityToGrant;
-	}
-};
 
 
 UCLASS()

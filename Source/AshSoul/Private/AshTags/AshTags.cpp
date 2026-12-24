@@ -2,7 +2,7 @@
 
 namespace AshTags
 {
-	namespace WeaponsEquipment
+	namespace WeaponsEquipmentEvent
 	{
 		UE_DEFINE_GAMEPLAY_TAG(Sword, "Player.Weapon.Sword");
 	}
@@ -13,7 +13,7 @@ namespace AshTags
 		UE_DEFINE_GAMEPLAY_TAG(UnequipSword, "Player.Ability.Unequip.Sword");
 	}
 
-	namespace WeaponsEquipment
+	namespace WeaponsEquipmentEvent
 	{
 		UE_DEFINE_GAMEPLAY_TAG(Equip, "WeaponsEquipment.Equip");
 		UE_DEFINE_GAMEPLAY_TAG(Unequip, "WeaponsEquipment.Unequip");

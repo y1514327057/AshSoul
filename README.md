@@ -1,13 +1,110 @@
-# AshSoul：代码与动画系统复习笔记
+# AshSoul：项目暂停记录与复习笔记
 
-整理日期：2026-12-23。
+更新日期：2026-12-24。当前停在“装备武器时授予专属能力，并返回能力 Handle”这一步。
 
-这是一份对照当前项目学习的笔记，重点是“一个功能如何从输入走到画面”，再解释教程为什么提前拆出基类、接口和配置资产。
+这份文档供暂停项目后阅读。先理解需求、职责和调用关系，再按需要查代码。不需要边读边修改，也不用一次读完。
 
-依据：当前保存的 C++、项目配置、蓝图资源中的类与引用信息，以及本项目已经讨论过的装备蓝图流程。蓝图内部的完整执行连线、未保存资产和运行结果，仍需在 Unreal 编辑器中核对；文末单独记录当前尚未补齐的部分。
+依据：本次磁盘上保存的 C++、项目配置、蓝图资产的名称与引用信息，以及本轮提供的装备蓝图截图。C++ 中已实现的逻辑、截图中的蓝图逻辑、后续设计目标会分别说明。读取资产引用不能证明完整执行连线或运行结果；本次没有编译、启动 PIE 或修改游戏逻辑。
+
+**建议第一次只读下面的“暂停位置”“为什么拆成这些类”和第 13 章。其余章节作为查阅资料。**
+
+<a id="pause"></a>
+
+## 暂停位置：现在做到哪里了
+
+项目当前围绕一件事展开：**角色可以接收输入，通过 GAS 执行装备行为，让武器位置、装备状态、动画和输入配置一起变化。**
+
+| 部分 | 本次确认的状态 | 阅读时怎么理解 |
+| --- | --- | --- |
+| 移动、视角输入 | C++ 已绑定 Move、Look，角色有移动和摄像机配置 | 输入先让角色行动，再把实际速度交给动画 |
+| 玩家能力系统 | ASC 创建在 PlayerState；角色初始化 ActorInfo 并授予启动能力 | ASC 记录角色获得了哪些能力 |
+| 武器管理 | 有登记字典、当前装备 Tag、按 Tag 查询接口 | 记录带了什么、当前拿着什么 |
+| 装备/收剑资产 | `GA_Equip`、`GA_Unequip` 和两份对应 Montage 已保存 | 资产存在，运行是否完整仍需逐段验证 |
+| 玩家武器配置 | 已包含动画层、默认能力数组、输入映射上下文 | 武器携带一组配置，装备流程读取它 |
+| 新增授予接口 | `GrantPlayerWeaponAbilities()` 已实现，并输出 Handle 数组 | 这就是当前暂停的代码位置 |
+| 能力移除与输入清理 | C++ 尚未实现对应的武器批量移除接口；未验证蓝图清理闭环 | 这是以后继续的内容，不当作已完成 |
+
+### 先用普通话讲一遍
+
+> 开始游戏时，角色初始化自己的能力系统，启动配置给角色一些初始能力。玩家按下装备键，输入系统把一个标签交给能力系统，能力系统找到装备能力并执行。装备能力播放拔剑动画；动画到指定时刻发事件，再把剑挂到手上并更新装备状态。武器配置决定使用什么持剑动画层、提供什么能力，以及加入什么按键映射。收剑时，需要把这些变化按规则恢复和清理。
+
+上面描述的是当前各部分组成的功能主线。最后的收剑清理仍属于需要完成和验证的部分。
+
+### 当前最容易混淆的六件事
+
+| 说法 | 实际含义 |
+| --- | --- |
+| 生成武器 | 创建一个武器 Actor |
+| 登记武器 | 把武器对象放进 CombatComponent 的字典 |
+| 挂接武器 | 把 Actor 附到手或背部的 Socket |
+| 设置装备 Tag | 修改一个状态字段，供查询和动画读取 |
+| 授予能力 | 给 ASC 增加一份 AbilitySpec，后续可以激活 |
+| 链接动画层 | 为主动画图接入武器提供的姿势实现 |
+
+这些操作互相配合，但调用其中一个不会自动完成其余五个。
+
+### 下次继续时的起点
+
+先读 [GrantPlayerWeaponAbilities 的实现](Source/AshSoul/Private/AshGameplayAbility/Ash_AbilitySystemComponent.cpp)，它现在做了这几步：
+
+```text
+武器能力配置数组
+→ 跳过无效配置
+→ 创建 FGameplayAbilitySpec
+→ 设置来源角色、等级、输入 Tag
+→ GiveAbility
+→ 把返回的 Handle 加到输出数组
+```
+
+后续需要在编辑器确认：谁调用它、Handle 保存在哪里、收剑时谁负责清理。本次没有验证 `GA_Equip` 已调用新函数，也没有验证 Handles 已保存到可供收剑能力访问的对象上。
+
+**暂存提醒：**本次保存的 `DA_StartUp_Player` 仍引用 `GA_Unequip`，`BP_Sword` 也已配置收剑能力。迁移为“装备时授予”时，要核对启动配置中的旧条目，避免重复授予。不要为了复习立即修改，先记住这个交接点。
+
+<a id="why-design"></a>
+
+## 为什么拆成这些类：从需求推导设计
+
+这里解释的是当前拆分带来的作用，不代表它们都是唯一方案，也不代表这些问题已经在项目中全部出现。
+
+| 从简单需求开始 | 需求扩展后遇到的问题 | 当前的拆分方式 |
+| --- | --- | --- |
+| 角色收到按键就行动 | 移动、视角、能力输入需要不同处理 | Controller 接收输入，InputComponent 封装绑定，角色执行移动 |
+| 直接给角色写拔剑逻辑 | 后续还会有攻击、收剑等独立行为 | 用 GameplayAbility 表达行为，由 ASC 管理授予和激活 |
+| 角色保存一把剑的变量 | 角色以后可能携带多种武器 | CombatComponent 使用 Tag 到武器对象的字典 |
+| 每种武器写一套装备流程 | 大量流程相同，差异主要在动画、能力和映射 | 用 `FAshPlayerWeaponData` 保存差异，流程读取配置 |
+| 在 StartupData 内定义能力条目 | 武器数据也需要“输入 Tag + 能力类” | 把 `FAshPlayerAbilitySet` 提取到公共类型文件 |
+| 装备时直接遍历并授予能力 | 多个调用者都需要同样的授予步骤 | 在 ASC 中封装 `GrantPlayerWeaponAbilities()` |
+| 只调用 GiveAbility | 收剑时不知道本次具体授予了哪几份能力 | 保存返回的 AbilitySpec Handle |
+| 所有动画都写进主 AnimBP | 换武器时主图分支会增加 | 主图负责整体组合，武器动画层提供具体移动姿势 |
+| 主图直接指定某一武器层 | 多种武器需要遵守相同的层输入输出约定 | `ALI_Player` 定义约定，运行时链接具体实现 |
+
+例如，“把授予函数放到 ASC”意味着授予操作集中在能力管理者上。也可以先写在装备能力里；集中封装后，其他装备能力能复用，权限检查和能力记录规则也有共同入口。
+
+### 继承、组合、接口、数据的区别
+
+```text
+继承：PlayerCombatComponent 是 PawnCombatComponent 的子类，复用武器字典和查询。
+组合：PlayerCharacter 拥有 PlayerCombatComponent，把武器管理交给它。
+接口：ALI_Player 约定动画层签名，实现者提供具体姿势。
+数据：PlayerWeaponData 指定当前武器使用哪些动画类、能力类和输入资产。
+```
+
+不要把上面的箭头都理解成继承。角色拥有武器引用，能力调用战斗组件，这些都是对象间协作。
+
+`UPlayerCombatComponent::GetPlayerCarriedWeaponByTag()` 当前只是调用父类查找，再 `Cast<AWeapon_Player>`。它减少调用处重复转换，不会创建第二份武器，也没有再保存一份字典。`UAshCharacterAnimInstance` 目前为空，可以先记为作者预留的扩展入口。
+
+以后看到教程创建类，可以留下三行笔记：
+
+```text
+需求：这一步要实现什么玩家能看到的行为？
+直接实现：先放在现有类里能不能做？
+拆分收益：新增类减少了哪种重复、集中管理了什么、方便改哪份配置？
+```
 
 ## 复习目录
 
+- [暂停位置：现在做到哪里了](#pause)
+- [为什么拆成这些类](#why-design)
 - [1. 先看整个项目在做什么](#overview)
 - [2. 角色、PlayerState 与 GAS 初始化](#characters)
 - [3. Enhanced Input：从按键到能力](#input)
@@ -55,7 +152,8 @@ flowchart LR
 | 初始能力如何授予 | [StartUpAbilityData.cpp](Source/AshSoul/Private/DataAssets/StartUpAbilityData.cpp)、[StartUpAbility_PlayerData.cpp](Source/AshSoul/Private/DataAssets/StartUpAbility_PlayerData.cpp) |
 | 输入 Tag 如何找到能力 | [Ash_AbilitySystemComponent.cpp](Source/AshSoul/Private/AshGameplayAbility/Ash_AbilitySystemComponent.cpp) |
 | 武器如何登记和查询 | [PawnCombatComponent.cpp](Source/AshSoul/Private/Component/PawnCombatComponent.cpp) |
-| 玩家武器子类与新建类型文件 | [Weapon_Player.h](Source/AshSoul/Public/Weapon/Weapon_Player.h)、[AshStructTypes.h](Source/AshSoul/Public/AshTypes/AshStructTypes.h) |
+| 武器动画、能力、输入配置 | [Weapon_Player.h](Source/AshSoul/Public/Weapon/Weapon_Player.h)、[AshStructTypes.h](Source/AshSoul/Public/AshTypes/AshStructTypes.h) |
+| 装备时授予能力与返回 Handle | [Ash_AbilitySystemComponent.cpp](Source/AshSoul/Private/AshGameplayAbility/Ash_AbilitySystemComponent.cpp) |
 | 动画速度、待机状态如何产生 | [AshBaseAnimInstance.cpp](Source/AshSoul/Private/AnimInstance/AshBaseAnimInstance.cpp)、[AshPlayerAnimInstance.cpp](Source/AshSoul/Private/AnimInstance/Player/AshPlayerAnimInstance.cpp) |
 | 武器动画层如何读取主动画实例 | [AshPlayerLinkedAnimLayer.cpp](Source/AshSoul/Private/AnimInstance/Player/AshPlayerLinkedAnimLayer.cpp) |
 
@@ -140,8 +238,8 @@ PossessedBy
 
 | 名称 | 内容 | 本项目中的例子 |
 | --- | --- | --- |
-| Input Action | 一个输入动作及其值类型 | `IA_ASH_Move`、`IA_ASH_Look`、`IA_Equip` |
-| Input Mapping Context | 哪个按键/设备输入触发哪个动作 | `IMC_Ash_Input` |
+| Input Action | 一个输入动作及其值类型 | `IA_ASH_Move`、`IA_ASH_Look`、`IA_Equip`、`IA_UnEquip` |
+| Input Mapping Context | 哪个按键/设备输入触发哪个动作 | 基础 `IMC_Ash_Input`、武器 `IMC_Sword` |
 | `UInputConfigData` | Input Action 与业务 Tag 的对应关系 | `DA_Input`，包含 `NativeInputActions` 和 `AbilityInputActions` |
 
 `DefaultInput.ini` 把默认输入组件配置为 `/Script/AshSoul.AshInputComponent`。只创建了自定义组件类，还需要确保实际输入组件使用它，`CastChecked<UAshInputComponent>` 才能成立。
@@ -171,7 +269,17 @@ PossessedBy
 → TryActivateAbility(Spec.Handle)
 ```
 
-当前保存的 `DA_Input` 与 `DA_StartUp_Player` 都使用 `Player.Ability.Equip.Sword` 作为装备输入的匹配 Tag。两边必须一致。一个 Tag 可以被本项目当作输入键使用，它的用途由代码决定。
+当前保存的 `DA_Input` 已引用 `IA_Equip`、`IA_UnEquip`，并包含装备、收剑两个能力标签；`DA_StartUp_Player` 也引用两项能力及对应标签。输入配置和已授予 AbilitySpec 中的匹配 Tag 必须一致。以后收剑改为由武器授予时，匹配目标仍是 ASC 中的 AbilitySpec，只是配置来源变了。
+
+要分清三段映射：
+
+```text
+IMC：物理按键 → InputAction
+DA_Input + 绑定代码：InputAction → InputTag
+已授予的 AbilitySpec：InputTag → GameplayAbility
+```
+
+`Add Mapping Context` 不会自动绑定输入回调，也不会自动授予能力。Controller 当前把基础 IMC 以优先级 `0` 加入；截图中的装备流程以优先级 `1` 加入武器 IMC。较高优先级用于优先处理映射，同键是否完全屏蔽低优先级动作，还受输入消费等配置影响。不能仅凭优先级推断所有按键的实际结果。
 
 ### 3.4 输入触发事件
 
@@ -194,13 +302,15 @@ PossessedBy
 | --- | --- |
 | `Input.Move`、`Input.Look`、`Input.Jump` | 原生输入动作的查找标识 |
 | `Player.Ability.Equip.Sword` | 装备能力标识；当前也用来关联装备输入与 AbilitySpec |
-| `Player.Ability.Unequip.Sword` | 已声明的卸剑能力标识，具体功能仍需实现 |
+| `Player.Ability.Unequip.Sword` | 收剑能力标识；当前资源已配置，完整执行和清理仍需验证 |
 | `Player.Weapon.Sword` | 武器字典的键，以及当前装备武器的状态值 |
 | `WeaponsEquipment.Equip` | 装备时序中的 Gameplay Event 标识 |
-| `WeaponsEquipment.Unequip` | 已声明的卸下事件标识 |
+| `WeaponsEquipment.Unequip` | 收剑时序事件；当前收剑 Montage 和能力资源中都存在该标签 |
 | `Window.Combo` | 配置文件中登记的 Tag；仅登记并不代表连击功能已经实现 |
 
 C++ 中用 `UE_DECLARE_GAMEPLAY_TAG_EXTERN` 声明、`UE_DEFINE_GAMEPLAY_TAG` 定义原生 Tag。也可以通过 GameplayTags 配置登记 Tag。
+
+当前 `AshTags::WeaponsEquipmentEvent::Sword` 对应字符串 `Player.Weapon.Sword`。C++ 命名空间只是代码组织，不决定标签字符串的层级；两段同名 namespace 会合并，也不会产生两份独立的同名空间。
 
 ### 4.2 同一个 Tag 类型，可以存放在不同地方
 
@@ -290,6 +400,63 @@ ClearAbility：从 ASC 移除这份已授予的能力
 
 因此，配置了资产但尚未加载时，不能仅凭 `IsValid() == false` 判定“没有配置”。本项目使用的加载方式是同步加载。
 
+### 5.5 StartupData 没有变成 WeaponData：复用的是能力条目
+
+现在公共类型文件 [AshStructTypes.h](Source/AshSoul/Public/AshTypes/AshStructTypes.h) 中的 `FAshPlayerAbilitySet` 保存：
+
+```cpp
+FGameplayTag InputTag;
+TSubclassOf<UAsh_GameplayAbility> AbilityToGrant;
+```
+
+启动数据中的 `PlayerStartAbilities` 和武器数据中的 `DefaultWeaponAbilitieses` 都使用它。结构体表示共同的数据格式；何时授予、何时移除由调用流程决定。
+
+| 使用位置 | 配置用途 | 当前授予入口 |
+| --- | --- | --- |
+| `UStartUpAbility_PlayerData` | 角色初始化时获得的带输入能力 | `GiveToAbilitySystemComponent()` |
+| `FAshPlayerWeaponData` | 这把武器提供的专属能力 | 新增的 `GrantPlayerWeaponAbilities()` |
+
+`UStartUpAbility_PlayerData` 仍然是独立的 DataAsset 类型。把结构体移到公共文件，是为了让启动数据和武器数据都能使用它。
+
+### 5.6 新增函数：装备时授予能力并输出 Handle
+
+本次实际源码中的函数签名：
+
+```cpp
+void GrantPlayerWeaponAbilities(
+    const TArray<FAshPlayerAbilitySet>& InWeaponAbilities,
+    int32 ApplyLevel,
+    TArray<FGameplayAbilitySpecHandle>& OutGrantedAbilityHandles);
+```
+
+实现位于 [Ash_AbilitySystemComponent.cpp](Source/AshSoul/Private/AshGameplayAbility/Ash_AbilitySystemComponent.cpp)。内部先检查服务端权限及数组是否为空，再逐项建立 Spec，设置 Avatar 来源、等级和动态输入标签，调用 `GiveAbility`，将有效 Handle 加到输出数组。
+
+```cpp
+const FGameplayAbilitySpecHandle GrantedHandle = GiveAbility(AbilitySpec);
+if (GrantedHandle.IsValid())
+{
+    OutGrantedAbilityHandles.Add(GrantedHandle);
+}
+```
+
+- **能力类**：例如 `GA_Unequip`，描述一种行为。
+- **AbilitySpec**：该 ASC 获得的某一份能力记录。
+- **Handle**：找到该记录的标识，用于后续查询、激活和移除。
+- **输出引用 `TArray<...>&`**：函数可以修改调用方传入的数组；蓝图中通常呈现为输出参数。
+
+当前实现会追加到输出数组，不负责清空旧内容，也没有重复授予检查。重复调用可能获得同一能力类的多份 Spec。Handle 只标识记录，不会自动移除能力，也不会自动替调用方保存到长期对象。
+
+后续闭环的设计目标：
+
+```text
+装备 → 授予当前武器能力 → 持久保存本次 Handles
+收剑 → 在合适时机移除这些能力 → 清理保存的 Handles
+```
+
+可把记录保存在装备管理对象或战斗组件等收剑逻辑能访问的位置；当前 C++ CombatComponent 尚无这样的字段。移除仍在执行的收剑能力需要考虑生命周期，不能未经安排就立即清除自身。当前唯一已有的 `ClearAbility` 路径是基类对 `OnGiven` 能力的结束清理，它不是武器能力批量回收接口。
+
+`BlueprintAuthorityOnly` 和内部权限检查用于限制授予操作。加入武器 IMC 是本地玩家输入配置，两者执行位置不同；项目还没有因此自动具备完整的多人装备同步。
+
 <a id="weapons"></a>
 
 ## 6. 武器登记、装备、插槽与动画事件
@@ -313,10 +480,10 @@ FGameplayTag CurrentEquippedWeaponTag;
 
 | 用途 | 蓝图使用的插槽名 | 建立时可选择的父骨骼 |
 | --- | --- | --- |
-| 右手持剑 | `hand_r_Weapon` | `hand_r` |
-| 背部收剑 | `weapon_back` | `spine_03` 等合适的躯干骨骼 |
+| 右手持剑 | `hand_r_Weapon` | UE4 骨架常见 `hand_r`；当前 Mixamo 骨架可核对 `RightHand` |
+| 背部收剑 | `weapon_back` | UE4 骨架常见 `spine_03`；当前 Mixamo 骨架可核对 `Spine2` |
 
-插槽名来自当前装备/生成武器资源；父骨骼列是重建时的选择建议，具体以当前骨架树为准。当前保存的 `UE4_Mannequin_CCC` 资源中也能找到这两个插槽名称。
+插槽名来自装备/生成武器资源；父骨骼列是重建时的选择建议，具体以当前角色实际使用的骨架树为准。当前主动画与装备/收剑 Montage 引用 `Paladin_J_Nordstrom_Skeleton`，不能继续默认它具有旧 UE4 骨架的骨骼名称。
 
 换骨架后，需要在网格当前关联的骨架上核对插槽。用实际剑模型作预览，调整剑柄与手掌、剑身与背部的位置。偏移值取决于骨架、模型原点和动画，没有适用于所有骨架的固定数值。
 
@@ -338,15 +505,51 @@ FGameplayTag CurrentEquippedWeaponTag;
 → 动画图根据状态进入持武器分支
 ```
 
-资源定位：`GA_SpawnWeapon_Player`、`GA_Equip`、`AN_SendGameplayEvent`、`AM_Unarmed_Equip_Over_Shoulder_Montage`。
+当前资源定位：`GA_SpawnWeapon_Player`、`GA_Equip`、`GA_Unequip`、`AN_SendGameplayEvent`；拔剑为 `AM_Withdrawing_Sword_Montage`，收剑为 `AM_Sheath_Sword_1_Montage`。两份 Montage 的保存资源都包含 `UpperBody`，分别包含 `WeaponsEquipment.Equip` 与 `WeaponsEquipment.Unequip`。
 
 事件用于把换手时机对齐到动画中的某一帧。修改装备 Tag 负责记录状态，挂接负责改变武器位置，动画层链接负责选择动作实现，三者需要各自接通。
 
 ### 6.4 新增的玩家武器子类
 
-当前新增了 `AWeapon_Player : public AWeapon`。父类已经提供 Mesh 和碰撞盒；子类目前只有构造函数、`BeginPlay` 和 `Tick` 的模板实现，尚未加入玩家武器的独有数据或行为。
+当前 `AWeapon_Player : public AWeapon` 已包含 `FAshPlayerWeaponData PlayerWeaponData`。父类创建静态网格和碰撞盒，关闭模拟物理与默认碰撞，禁用 Tick；玩家子类增加配置。子类 cpp 目前只有 include，没有额外 Tick 或 BeginPlay 实现。
 
-这又是一处教程提前建立扩展入口的例子：先分出玩家武器类型，后续再填具体功能。当前子类开启了 Tick，但函数内只有父类调用；是否需要每帧更新，应根据后续实际逻辑决定。
+父类负责通用武器外形和组件，子类提供玩家武器所需的配置入口。`BP_Sword` 保存资源引用了 `AnimLayer_Player_Sword`、`IMC_Sword`、`GA_Unequip` 和收剑能力标签。
+
+### 6.5 武器配置的三个字段为什么放在一起
+
+| 当前实际字段名 | 用途 | 配置本身会不会执行行为 |
+| --- | --- | --- |
+| `WeaponAnimLayerToLink` | 选择要链接的武器动画层类 | 不会，要调用 `Link Anim Class Layers` |
+| `DefaultWeaponAbilitieses` | 选择武器提供的能力条目数组 | 不会，要调用授予函数 |
+| `WeaponInputMappingContext` | 选择武器输入映射资产 | 不会，要向本地输入子系统添加 |
+
+`DefaultWeaponAbilitieses` 是当前代码的实际拼写。阅读时可理解成“默认武器能力列表”；这份笔记不改字段名，以免影响已有蓝图资产。
+
+这三个配置放在一起，是为了让装备流程读一份武器数据，就能找到该武器的姿势、行为和输入映射。`FAshPlayerWeaponData` 是结构体字段，并不是另建的 DataAsset；现在它嵌在 `AWeapon_Player` 中，由武器蓝图配置。
+
+### 6.6 截图中的 HandleEquipWeapon 做什么
+
+用户提供的蓝图截图展示了：
+
+```text
+Cached Weapon Data → Break Ash Player Weapon Data
+
+Sequence.Then 0
+→ 从 ActorInfo 获取角色 Skeletal Mesh
+→ 读取 Weapon Anim Layer To Link
+→ Link Anim Class Layers
+
+Sequence.Then 1
+→ 从玩家 Controller 获取 Enhanced Input Local Player Subsystem
+→ 读取 Weapon Input Mapping Context
+→ Add Mapping Context，Priority = 1
+```
+
+`Break` 是读取结构体字段，不会修改配置。`Sequence` 按输出顺序调用分支，不会等待整段动画结束。`Link Anim Class Layers` 接入武器姿势实现，也不会代替播放拔剑 Montage。
+
+截图当时 `Default Weapon Abilitieses` 引脚未连接。随后 C++ 已增加授予和返回 Handle 的函数；蓝图后续是否接上、保存记录和清理，属于本次未验证部分。
+
+收剑的完整目标还包含：动画时机换回背部 Socket、清空装备状态、按设计恢复动画层、移除武器 IMC、回收本次授予的能力、结束当前能力。这些是各自独立的动作，不应只看到收剑 Montage 就判定所有清理已经完成。
 
 <a id="animation"></a>
 
@@ -486,7 +689,7 @@ CharacterMovement 产生实际速度
 → 输出当前移动姿势
 ```
 
-当前磁盘上的 `Animations/BS/BS_Player` 是普通 `BlendSpace` 类型。剑层资源引用了 `BlendSpace1D` 类型的 `BS_Default_Locomotion_Sword`；这份被引用资产尚未在当前磁盘文件中找到，见待核对项。资源名前缀 `BS_` 只是一种命名习惯，具体类型应以资产属性为准。
+当前磁盘已有 `Animations/BS/BS_Player` 和 `BS_Default_Locomotion_Sword`；两者保存资源中都能找到 `Standard_Idle`、`Sword_And_Shield_Run__1_` 和 Paladin 骨架引用。前者此前核对为普通 BlendSpace，后者为 BlendSpace1D；采样点坐标、播放率、循环效果仍应在资产编辑器中查看，不能从名称或引用推断混合一定正确。资源名前缀 `BS_` 只是一种命名习惯。
 
 ### 8.4 Socket、Slot、Notify 的区别
 
@@ -497,6 +700,17 @@ CharacterMovement 产生实际速度
 | AnimNotify（动画通知） | 在动画时间轴的指定时刻触发行为 | 拔剑时发送装备事件 |
 
 换骨架时除了插槽，还要检查动画兼容性、重定向以及 `Layered Blend per Bone` 的骨骼过滤设置。
+
+当前 `ABP_Player` 保存资源已出现 Mixamo 骨骼名 `Spine`，以及 `UpperBody`。此前旧 UE4 骨骼过滤名 `spine_01` 不适用于这套骨架；本次只核对了资源信息，没有重放蒙太奇验证混合效果。
+
+### 8.5 跑步一抽一抽与换骨架的复习记录
+
+- 混合空间的 `GroundSpeed` 轴是速度参数，轴上的 `400`、`800` 不表示动画时长或帧数。
+- 动画时长短本身不等于循环会抽动，要看循环首尾姿势、根骨/髋部位移、播放率及混合权重。
+- 此前视频里出现过身体周期性前移再回弹，曾推测与跑步片段自带位移有关；这属于历史诊断推测，本次未验证是否已修复。
+- 对当前由 `AddMovementInput` 驱动位移的流程，可以优先理解原地跑步动画与角色移动如何配合；Root Motion 是另一套需要明确配置的位移处理方式。
+- 两个 Mixamo 角色的 Skeleton 资产本次均已在磁盘找到。不同骨架之间使用动画，要检查兼容性或正确重定向，单纯更换引用不能保证动作一致。
+- 插槽偏移、骨骼过滤和预览网格都可能随模型变化，需要跟随实际使用的网格与骨架核对。
 
 <a id="cpp"></a>
 
@@ -558,9 +772,21 @@ CharacterMovement 产生实际速度
 
 ### 9.5 文件名不决定它是不是 UE 结构体
 
-新建的 `AshTypes/AshStructTypes.h` 当前声明的是普通 C++ 类 `AshStructTypes`，只有构造和析构函数。它尚未声明实际的 `USTRUCT` 数据类型。
+当前 `AshTypes/AshStructTypes.h` 已声明两个真实的 UE 结构体：`FAshPlayerAbilitySet` 和 `FAshPlayerWeaponData`，都使用 `USTRUCT(BlueprintType)`、`GENERATED_BODY()` 和成员 `UPROPERTY`，并包含 `AshStructTypes.generated.h`。
 
-后续若要制作可在蓝图和资产中配置的武器数据结构，应关注真正的 `USTRUCT(BlueprintType)`、`F...` 类型、`GENERATED_BODY()` 和成员 `UPROPERTY`，以及对应的 generated 头文件。仅把文件命名为 StructTypes，不会自动产生反射结构体。
+它们能够在蓝图中配置和拆分，来自这些声明及 UHT 生成代码。文件名 `StructTypes` 只是组织方式。结构体存数据，函数什么时候读取数据并执行操作，则由调用流程决定。
+
+### 9.6 const 引用、输出引用与蓝图参数
+
+```cpp
+void Example(
+    const TArray<FAshPlayerAbilitySet>& InWeaponAbilities, // 只读传入
+    TArray<FGameplayAbilitySpecHandle>& OutHandles);       // 可修改调用方数组
+```
+
+上面用于说明参数类型含义。蓝图输入输出呈现还受反射规则和 metadata 影响。例如非 const 引用通常成为输出，`UPARAM(ref)` 可以显式改变相应引脚语义；`AutoCreateRefTerm` 常用于允许某些 const 引用输入不接线时构造默认值。
+
+当前 `GetPlayerCarriedWeaponByTag` 使用按值传入的 `FGameplayTag`，用于查询的小型值类型也便于在蓝图节点上选择默认标签。编辑器节点引脚异常时，还应检查函数实际声明、完整编译结果并刷新节点。
 
 <a id="debugging"></a>
 
@@ -573,7 +799,7 @@ CharacterMovement 产生实际速度
 1. `IMC_Ash_Input` 是否已加入当前 LocalPlayer 的输入子系统。
 2. `IA_Equip` 是否有正确的设备映射。
 3. `DA_Input.AbilityInputActions` 是否配置动作与输入 Tag。
-4. `DA_StartUp_Player.PlayerStartAbilities` 是否配置同一 Tag 与能力类。
+4. 启动数据或武器能力配置是否将同一输入 Tag 记录到实际授予的 AbilitySpec。
 5. 玩家 `PossessedBy` 是否走到能力授予，ASC 的 ActorInfo 是否已初始化。
 6. 能力是否已授予、是否允许激活、是否正确结束了上一次执行。
 
@@ -594,16 +820,39 @@ CharacterMovement 产生实际速度
 
 检查 AnimNotify 是否在本次播放时间范围内触发、发送的 EventTag 与 `WaitGameplayEvent` 是否一致，以及事件接收后的执行连线是否连到武器挂接和状态设置。
 
+### 10.5 Montage 没显示动作
+
+分别检查能力是否激活、Montage 引用是否有效、动画与当前骨架是否兼容、Montage 的 Slot 是否接到主图有效输出，以及骨骼过滤是否包含实际骨架中的目标骨骼。当前装备与收剑 Montage 使用 `UpperBody`，因此要核对主图对应 Slot 与混合链路。
+
+`Play Montage` 启动后立刻 `EndAbility`，可能使依赖该能力生命周期的任务结束或蒙太奇停止。应结合任务的完成、取消、中断分支安排结束时机。历史日志中的一次失败也不能直接当作当前运行结果。
+
+### 10.6 加了武器 IMC，还是不能收剑
+
+沿三段映射检查：武器 IMC 是否映射到正确 IA；该 IA 是否在当前 InputComponent 绑定回调；对应 InputTag 是否匹配已授予的收剑 AbilitySpec。随后才检查能力阻挡标签、激活条件和执行连线。
+
+配置中引用了 `GA_Unequip`，不代表已经给 ASC 授予它；添加 IMC 也不代表已执行输入绑定。输入回调绑定发生在当前 Controller 的 `SetupInputComponent`，修改配置后需确认运行实例已经重新建立绑定。
+
+### 10.7 Block 与 Cancel 怎么理解
+
+保存的装备、收剑能力资源中包含 `Player.Ability.Equip`、`Player.Ability.Unequip` 等标签，具体列表放在哪个属性及实际效果仍应在编辑器查看。
+
+- `Block Abilities with Tag`：能力运行期间，阻止匹配能力激活。
+- `Cancel Abilities with Tag`：激活时取消匹配的正在运行能力。
+- 能力自身的标签、输入匹配标签、ASC 状态标签和 Gameplay Event 标签是不同用途。
+- 收剑是一个具体动作，不等于取消一个能力。结束路径未正确处理时，阻挡关系也可能影响下一次输入。
+
 <a id="unfinished"></a>
 
 ## 11. 当前代码的预留部分与待核对项
 
-这些是阅读当前源码和资源时看到的实际状态，帮助复习时区分“设计目标”和“已经实现”。本次整理没有修改这些逻辑。
+这些是本次阅读当前源码和保存资源时看到的状态。本次只整理文档，没有修改这些逻辑；下面也不是要求暂停期间立即完成的任务清单。
 
 | 位置 | 当前状态/后续复习重点 |
 | --- | --- |
 | `AshCharacterAnimInstance` | 当前为空，属于额外预留层 |
-| `AWeapon_Player` / `AshStructTypes` | 当前是新建模板；玩家武器专属逻辑、实际的数据结构尚待填写 |
+| `AWeapon_Player` / `AshStructTypes` | 已有武器数据字段和两个 USTRUCT；动画层、能力数组、IMC 三项配置均已声明 |
+| `GrantPlayerWeaponAbilities` | 已实现权限检查、授予和 Handle 输出；未验证装备蓝图已接入；C++ 暂无武器 Handle 保存字段和批量回收接口 |
+| 能力配置迁移 | 保存的启动资产和剑资产都引用收剑能力；改为装备时授予后需核对是否重复 |
 | `UAsh_AttributeSet` | 目前没有生命、体力等属性声明 |
 | `AAsh_PlayerState` | 声明了属性集字段，但当前构造函数只创建 ASC，没有创建属性集对象 |
 | `AAsh_EnemyCharacter` | 当前只初始化 ActorInfo，未像玩家一样授予启动配置；战斗组件 getter 最终返回基类的空值 |
@@ -614,10 +863,39 @@ CharacterMovement 产生实际速度
 | `GetCurrentWeapon()` / `GetWeaponData()` | 当前头文件有声明，源码中尚未找到对应实现；实际调用前需补齐 |
 | 武器 Tag 与武器字典 | 当前没有配置为复制属性；ASC 开启复制并不会自动同步它们 |
 | 重复占有/重新初始化 | 当前启动能力授予路径未展示去重与清理策略，后续处理重生时需要核对 |
-| `AnimLayer_Player_Sword` | 资源引用 `/Game/MyGame/Animations/BS/BS_Default_Locomotion_Sword`，但当前磁盘没有对应文件；可能尚未保存或引用待整理，应在编辑器核对 |
-| 动画预览配置 | 最近编辑器日志记录过 `ABP_Player` 将自身用作 preview overlay 的警告，应检查预览设置 |
+| 武器输入配置 | `IMC_Sword` 已保存且被剑资产引用；具体键位、消费规则、运行时添加和移除仍需在编辑器核对 |
+| 剑层与混合空间 | 引用的 `BS_Default_Locomotion_Sword` 本次已保存；采样配置和循环效果未运行验证 |
+| 动画预览配置 | 以前日志记录过 `ABP_Player` 自身用作 preview overlay 的警告；这是历史记录，不当作本次新故障 |
 
 当前 `.gitignore` 还忽略了整个 `Content/` 和 `.vscode/`。即使配置了 Git LFS 的资产规则，被忽略且没有跟踪的资源也不会自动进入仓库。备份项目时要单独确认蓝图、地图、动画和本地 IDE 配置的保存方式。
+
+### 11.1 本次保存资产定位表
+
+路径均位于 `Content/MyGame/` 下。这里只记录保存文件和引用，不推断完整蓝图执行结果。
+
+| 文件或目录 | 本次确认的信息 |
+| --- | --- |
+| `DataAsset/DA_Input` | 引用基础 IMC、Move/Look、Equip/UnEquip 及两个能力输入标签 |
+| `DataAsset/DA_StartUp_Player` | 引用生成武器、装备、收剑能力 |
+| `Input/IMC_Ash_Input` | 引用基础移动/视角/跳跃及装备、收剑 IA；跳跃的 C++ 回调尚未绑定 |
+| `Input/IMC_Sword` | 已存在，被剑的武器数据引用 |
+| `Weapon/BP_Sword` | 引用剑动画层、武器 IMC、收剑能力及收剑标签 |
+| `Abilities/common/GA_SpawnWeapon_Player` | 引用剑蓝图、`Player.Weapon.Sword`、`weapon_back` |
+| `Abilities/PlayerAbilities/GA_Equip` | 引用拔剑 Montage、装备事件、手部 Socket 和动画层链接操作 |
+| `Abilities/PlayerAbilities/GA_Unequip` | 引用收剑 Montage 与收剑事件 |
+| `Animations/ABP_Player` | 引用 ALI、基础混合空间、Paladin 骨架，并包含 `Spine`、`UpperBody` |
+| `Animations/MasterAnimLayer_Player` | 引用 ALI 和 Paladin 骨架 |
+| `Animations/AnimLayer/AnimLayer_Player_Sword` | 引用 Master 层和持剑混合空间 |
+| `Animations/Player/AM_Withdrawing_Sword_Montage` | 拔剑动画、`UpperBody`、装备通知事件 |
+| `Animations/Player/AM_Sheath_Sword_1_Montage` | 收剑动画、`UpperBody`、收剑通知事件 |
+| `Animations/char/Paladin_J_Nordstrom_Skeleton` | 当前主动画和两份装备 Montage 使用的骨架 |
+| `Animations/char/Ch44_nonPBR_Skeleton` | 另一套导入角色骨架，文件已存在 |
+
+### 11.2 暂停前后如何保留现场
+
+本次没有操作编辑器的“保存全部”，未保存的蓝图调整不包含在磁盘快照中。以后准备关闭编辑器时，保存需要保留的资产。恢复项目时先打开原地图和原角色，确认基线，再继续修改。
+
+本次开始整理时，已有 7 个 C++ 文件处于用户修改状态，涉及 ASC、Tag、公共结构体和启动数据；文档整理保留了这些改动，没有提交 Git，也没有调整忽略规则。由于 `Content/` 被忽略，仅保留代码提交不足以恢复所有蓝图和动画现场。
 
 <a id="vscode"></a>
 
@@ -684,17 +962,28 @@ Copy-Item -LiteralPath ".vscode/compileCommands_AshSoul.json" -Destination ".vsc
 
 ## 13. 复习顺序与自测题
 
-### 13.1 每次沿一个功能复习
+### 13.1 暂停期间的阅读顺序
 
-1. 先读 `Ash_Controller.cpp` 与 `AshInputComponent.h`，说明按键如何变成一个输入 Tag。
-2. 再读两个 StartUp DataAsset 类，说明能力何时授予、Tag 保存到哪里。
-3. 再读 ASC 与 GameplayAbility，说明授予、激活、结束、移除的区别。
-4. 再读 CombatComponent，区分武器生成、登记、挂接和装备状态。
-5. 最后读动画实例与 `ABP_Player → ArmedLocomotion → 武器层`，追踪状态如何变成姿势。
+这次可以只阅读，先放下跟教程写新功能的进度。每次读到能讲清一个小问题就可以停。
+
+| 阅读轮次 | 只关注的问题 | 对应位置 |
+| --- | --- | --- |
+| 第一轮：行为 | 拔剑这件事，从按键到画面发生了什么？ | 文档开头的暂停记录、下面的复述参考 |
+| 第二轮：设计 | 为什么要拆输入配置、战斗组件、武器数据、动画层？ | “为什么拆成这些类”，以及第 5、6、7 章 |
+| 第三轮：代码 | 一条输入如何匹配一份已授予能力？ | Controller → AshInputComponent → ASC → 启动/武器能力配置 |
+| 第四轮：当前进度 | 为什么授予后还要返回 Handle？清理由谁做？ | 第 5.6 节及第 11 章 |
+
+阅读源码时，一次可以只打开两个相邻文件。例如先对照 `Ash_Controller.cpp` 与 `AshInputComponent.h` 看输入交接；接着看 ASC 的匹配与激活。读到调用点可以先记一句“此处交给谁”，再进入下一个文件。
 
 读到一个暂时为空的父类时，先记下它预留的职责，继续追当前行为，等后续功能真正使用它时再回看。
 
-### 13.2 自测
+### 13.2 可以照着读的复述参考
+
+> 我的角色通过 Controller 接收输入。基础移动输入调用角色移动函数；能力输入则把 Tag 交给 ASC。ASC 持有已授予的能力记录，找到输入 Tag 匹配的记录后请求激活。装备能力负责播放拔剑动作，并在动画事件到达时切换武器挂接位置和装备状态。战斗组件保存武器字典与当前装备标签。主动画图读取状态并组合姿势，武器动画层提供持剑移动姿势。现在武器数据又加入了能力列表和输入映射，装备时可以授予武器能力并返回 Handle。接下来还需要确认蓝图接入、记录保存和收剑清理。
+
+可以逐渐用自己的话替换其中一句，不需要第一次就背完整段。
+
+### 13.3 对照问答
 
 <details>
 <summary>1. 为什么玩家角色查到的 ASC 实际在 PlayerState 上？</summary>
@@ -711,7 +1000,7 @@ GiveAbility 只是授予。当前 OnTrigger 类型还需要输入或其他逻辑
 <details>
 <summary>3. 装备输入两边的 Tag 不同，会在哪里断开？</summary>
 
-ASC 遍历 AbilitySpec 并进行 HasTagExact 时无法命中。应对照 DA_Input 的输入 Tag 与 DA_StartUp_Player 中能力对应的 Tag。
+ASC 遍历 AbilitySpec 并进行 HasTagExact 时无法命中。应对照 DA_Input 的输入 Tag 与启动数据或武器数据中实际授予能力所用的 Tag。
 </details>
 
 <details>
@@ -754,4 +1043,28 @@ C++ 基类复用代码和字段；ALI 约定动画层签名；Linked Layer 让�
 <summary>10. VS Code 爆红是否一定代表项目无法编译？</summary>
 
 代码解析器也依赖编译参数、生成头文件和模块路径。先读诊断来源及实际编译命令，再用真实构建核对；也不能仅凭编辑器不报红就断定构建成功。
+</details>
+
+<details>
+<summary>11. 为什么把 AbilitySet 从启动数据头文件提取出来？</summary>
+
+启动配置和武器配置都需要“输入 Tag + 能力类”的格式。提取公共结构体让两处复用格式，启动数据资产本身没有被移进武器数据。
+</details>
+
+<details>
+<summary>12. 能力类和 Handle 的区别是什么？</summary>
+
+类描述哪一种能力，Handle 标识某个 ASC 中具体授予的那份记录。记录本次授予的 Handles，后续才能精确回收；拥有 Handle 不会自动触发清理。
+</details>
+
+<details>
+<summary>13. 为什么“武器配置里选了收剑能力”还不够？</summary>
+
+配置只是数据。还需要执行授予，把输入动作绑定到回调，让回调交出的输入 Tag 命中已授予的 Spec，并且能力满足激活条件。
+</details>
+
+<details>
+<summary>14. 当前暂停时，哪些内容还没有验证？</summary>
+
+新授予函数是否已接到装备蓝图、Handle 是否持久保存、启动收剑能力是否已迁移去重，以及完整收剑清理和再次装备的结果。本次是文档整理，没有运行 PIE 或构建来确认它们。
 </details>

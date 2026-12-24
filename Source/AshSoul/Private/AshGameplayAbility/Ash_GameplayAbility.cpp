@@ -4,6 +4,7 @@
 #include "AshGameplayAbility/Ash_GameplayAbility.h"
 
 #include "AbilitySystemComponent.h"
+#include "AshGameplayAbility/Ash_AbilitySystemComponent.h"
 #include "Component/CombatComponent/PawnCombatComponent.h"
 
 void UAsh_GameplayAbility::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec)
@@ -43,3 +44,8 @@ UAsh_GameplayAbility* UAsh_GameplayAbility::GetAsh_GameplayAbility() const
 	return Cast<UAsh_GameplayAbility>(CurrentActorInfo->AbilitySystemComponent);
 }
 
+UAsh_AbilitySystemComponent* UAsh_GameplayAbility::GetAshAbilitySystemComponentFromActorInfo() const
+{
+	return Cast<UAsh_AbilitySystemComponent>(
+		GetAbilitySystemComponentFromActorInfo());
+}

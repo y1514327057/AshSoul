@@ -7,6 +7,7 @@
 #include "Ash_GameplayAbility.generated.h"
 
 
+class UAsh_AbilitySystemComponent;
 class AAsh_Controller;
 class UPawnCombatComponent;
 
@@ -35,11 +36,15 @@ protected:
 
 
 	// Pure 是“纯”的意思，BlueprintPure 表示把函数暴露为蓝图中的“纯函数节点”。
+	//战斗组件
 	UFUNCTION(BlueprintPure, Category="Ability")
 	UPawnCombatComponent* GetPawnCombatComponent() const;
 	
 	UFUNCTION(BlueprintPure, Category="Ability")
 	UAsh_GameplayAbility* GetAsh_GameplayAbility() const;
 	
-	
+	// 获取本项目的 ASC 子类
+	UFUNCTION(BlueprintPure, Category = "Ash|Ability")
+	UAsh_AbilitySystemComponent*
+	GetAshAbilitySystemComponentFromActorInfo() const;
 };
