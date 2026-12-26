@@ -30,5 +30,6 @@ private:
 	TWeakObjectPtr<AAsh_PlayerCharacter> CachedPlayerCharacter;
 	TWeakObjectPtr<AAsh_Controller> CachedPlayerController;
 	
+	
 };
   

@@ -63,3 +63,18 @@ void UAsh_AbilitySystemComponent::GrantPlayerWeaponAbilities(
 		}
 	}
 }
+
+void UAsh_AbilitySystemComponent::RemoveGrantedAbilities(
+TArray<FGameplayAbilitySpecHandle>& InGrantedAbilityHandles)
+{
+	if (InGrantedAbilityHandles.IsEmpty())return;
+
+	for (const auto& AbilitySpecHandle : InGrantedAbilityHandles)
+	{
+		if (AbilitySpecHandle.IsValid())
+		{
+			ClearAbility(AbilitySpecHandle);
+		}
+	}
+	InGrantedAbilityHandles.Empty();
+}

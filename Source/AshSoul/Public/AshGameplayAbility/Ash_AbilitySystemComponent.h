@@ -24,4 +24,8 @@ public:
 	void GrantPlayerWeaponAbilities(
 		const TArray<FAshPlayerAbilitySet>& InWeaponAbilities,
 		int32 ApplyLevel, TArray<FGameplayAbilitySpecHandle>& OutGrantedAbilityHandles);
+
+	//UPARAM(ref) 是 UE 的反射标记，可以让引用参数在蓝图中显示为输入引脚。
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Ash|Ability")
+	void RemoveGrantedAbilities(UPARAM(ref) TArray<FGameplayAbilitySpecHandle>& InGrantedAbilityHandles);
 };

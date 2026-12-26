@@ -13,7 +13,7 @@ USTRUCT(BlueprintType)
 struct FAshPlayerAbilitySet
 {
 	GENERATED_BODY()
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta=(Categories="InputTag"))
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta=(Categories="Input,Player.Ability"))
 	FGameplayTag InputTag;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
@@ -36,7 +36,7 @@ struct FAshPlayerWeaponData
 	TSubclassOf<UAshPlayerLinkedAnimLayer> WeaponAnimLayerToLink;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon|Abilities")
-	TArray<FAshPlayerAbilitySet> DefaultWeaponAbilitieses;
+	TArray<FAshPlayerAbilitySet> DefaultWeaponAbilities;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon|Abilities")
 	UInputMappingContext* WeaponInputMappingContext;

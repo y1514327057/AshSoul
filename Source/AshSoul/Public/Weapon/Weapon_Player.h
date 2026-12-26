@@ -13,6 +13,15 @@ class ASHSOUL_API AWeapon_Player : public AWeapon
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category="WeaponData")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="WeaponData")
 	FAshPlayerWeaponData PlayerWeaponData;
+
+	UFUNCTION(BlueprintCallable)
+	void AssignGrantedAbilitySpecHandle(const TArray<FGameplayAbilitySpecHandle>& InGrantedAbilitiesHandles);
+
+	UFUNCTION(BlueprintPure)
+	TArray<FGameplayAbilitySpecHandle> GetGrantedAbilities();
+
+private:
+	TArray<FGameplayAbilitySpecHandle> GrantedAbilitiesHandles;
 };
