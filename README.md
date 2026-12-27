@@ -23,8 +23,9 @@
 | 装备剑 | `Input.Equip.Sword` | `Player.Ability.Equip.Sword` |
 | 收剑 | `Input.Unequip.Sword` | `Player.Ability.Unequip.Sword` |
 | 剑轻攻击 | `Input.Attack.Light` | `Player.Ability.Attack.Light.Sword` |
+| 剑重击 | `Input.Attack.Heavy` | `Player.Ability.Attack.Heavy.Sword` |
 
-表中轻攻击的两个 Tag 已有 C++ 声明、定义；`IA_LightAttack`、`GA_LightAttack` 在下文作为待创建的配置示例，当前磁盘上还没有对应攻击资产。
+表中轻攻击和重击的输入 Tag、能力 Tag 都已有 C++ 声明和定义；`IA_LightAttack`、`GA_LightAttack`、`IA_HeavyAttack`、`GA_HeavyAttack` 是待创建资产的示例名称，当前磁盘上还没有对应攻击资产。
 
 `InputTags.cpp` 和 `AshTags.cpp` 像一份“标签名字表”。定义名字只让这个名字可以被使用，不会自动授予能力。编辑器里选择某个 Tag，是把名字填入配置；这些配置需要运行时的代码读取才会生效。
 
@@ -88,7 +89,7 @@ ASC 中生成能力记录：
 
 | 位置 | 当前保存信息 | 怎么理解 |
 | --- | --- | --- |
-| C++ Tag 定义 | 已有装备、收剑、轻攻击的独立输入 Tag，以及对应能力 Tag | 名字已经分开定义 |
+| C++ Tag 定义 | 已有装备、收剑、轻攻击、重击的独立输入 Tag，以及对应能力 Tag | 名字已经分开定义 |
 | `DA_Input` | 已保存 `Input.Equip.Sword`、`Input.Unequip.Sword` | 输入端已切换到新 Tag |
 | `DA_StartUp_Player` | 可见 `Input.Equip.Sword`，同时仍有 `GA_Unequip` 与旧 `Player.Ability.Unequip.Sword` 引用 | 装备输入已有新值；启动收剑条目还需在编辑器核对 |
 | `BP_Sword` | 已保存 `Input.Unequip.Sword` 和 `GA_Unequip` | 武器提供的收剑输入已改为新 Tag |
@@ -624,9 +625,11 @@ flowchart LR
 | `Input.Equip.Sword` | 装备输入与已授予能力记录的输入匹配标签 |
 | `Input.Unequip.Sword` | 收剑输入与武器授予的能力记录的输入匹配标签 |
 | `Input.Attack.Light` | 轻攻击输入标签已定义，具体攻击资产尚待创建 |
+| `Input.Attack.Heavy` | 重击输入标签已定义，具体攻击资产尚待创建 |
 | `Player.Ability.Equip.Sword` | 装备能力自身的标识；新输入配置使用独立的 `Input.Equip.Sword` |
 | `Player.Ability.Unequip.Sword` | 收剑能力自身的标识；旧启动数据仍留有该标签，需要核对迁移 |
 | `Player.Ability.Attack.Light.Sword` | 剑轻攻击能力自身的标识，Tag 已定义 |
+| `Player.Ability.Attack.Heavy.Sword` | 剑重击能力自身的标识，Tag 已定义 |
 | `Player.Weapon.Sword` | 武器字典的键及当前装备武器标识 |
 | `WeaponsEquipment.Equip` | 拔剑动画时间点发送的事件标签 |
 | `WeaponsEquipment.Unequip` | 收剑动画时间点发送的事件标签 |
@@ -645,9 +648,9 @@ flowchart LR
 | 武器生成与登记 | C++ 登记/查询已实现；保存蓝图含生成、背部挂接及登记相关资源 |
 | 拔剑与武器动画层 | 装备能力、Montage、事件通知、挂接、动画层、IMC 等节点或引用均已保存 |
 | 武器能力动态授予与保存 | C++ 已实现授予、武器 Handle 保存与读取、批量回收；装备/收剑资产已有对应节点引用 |
-| 输入 Tag 与能力 Tag 分开 | 装备、收剑、轻攻击 Tag 已定义；DA_Input 和剑的收剑配置已使用新输入 Tag，启动收剑旧条目仍需核对迁移 |
+| 输入 Tag 与能力 Tag 分开 | 装备、收剑、轻攻击、重击 Tag 已定义；DA_Input 和剑的收剑配置已使用新输入 Tag，启动收剑旧条目仍需核对迁移 |
 | 收剑闭环 | 挂回背部、装备状态、动画层、IMC、能力回收相关节点已保存；时序、武器内部 Handles 清空和多次装卸仍待验证 |
-| 轻攻击 | 已定义独立输入 Tag 和能力 Tag；当前磁盘尚无对应输入动作、攻击能力或攻击 Montage 资产 |
+| 轻攻击与重击 | 已定义独立输入 Tag 和能力 Tag；当前磁盘尚无对应输入动作、攻击能力或攻击 Montage 资产 |
 | 跳跃与释放输入 | Jump 未绑定；释放回调未接通 |
 | 属性、伤害、敌人 AI、连击 | 属性集/敌人能力类基本为空，未发现完整实现；StateTree 插件启用不代表 AI 已实现 |
 | 多人同步 | ASC 开启复制；武器字典和装备 Tag 未声明复制，不能据此认定装备已完成多人同步 |
