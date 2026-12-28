@@ -25,9 +25,8 @@ void UAsh_AbilitySystemComponent::AbilityInputTagReleased(FGameplayTag InputTag)
 		TryActivateAbility(AbilitySpec.Handle);
 	}
 }
-
 void UAsh_AbilitySystemComponent::GrantPlayerWeaponAbilities(
-	const TArray<FAshPlayerAbilitySet>& InDefaultWeaponAbilities,
+	const TArray<FAshInputAbilityBinding>& InDefaultWeaponAbilities,
 	int32 ApplyLevel, TArray<FGameplayAbilitySpecHandle>& OutGrantedAbilityHandles)
 {
 	if (!IsOwnerActorAuthoritative() ||
@@ -36,7 +35,7 @@ void UAsh_AbilitySystemComponent::GrantPlayerWeaponAbilities(
 		return;
 	}
 
-	for (const FAshPlayerAbilitySet& AbilitySet : InDefaultWeaponAbilities)
+	for (const FAshInputAbilityBinding& AbilitySet : InDefaultWeaponAbilities)
 	{
 		if (!AbilitySet.IsValid())
 		{

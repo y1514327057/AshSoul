@@ -1,10 +1,14 @@
 # AshSoul：项目架构与运行流程
 
+获取玩家 ASC、添加/移除状态 Tag，以及蓝图 `Yes / No` 查询节点的用法，见 [GAS 标签工具类](Docs/GameplayTagFunctionLibrary.md)。
+
+准备把玩家从 Paladin 切换为剑动画包自带的小白人时，先看 [UE4 Mannequin 迁移清单](Docs/UE4MannequinMigration.md)。该清单记录需要替换的动画、角色、武器和能力引用，当前资产尚未按清单完成切换。
+
 **这个项目当前在搭建第三人称动作游戏的角色与武器框架。核心主线是：接收输入 → 通过 GAS 激活能力 → 播放拔剑/收剑动画 → 在动画事件时切换武器与角色状态 → 输出空手或持剑姿势。**
 
 当前开发重点是“装备武器时，接入武器提供的动画层、能力和输入映射”。移动、视角、能力授予与武器登记已有 C++ 实现；具体装备行为主要由蓝图组织。伤害、生命值、连击、敌人 AI 尚未在当前源码中形成完整玩法。
 
-本文依据当前磁盘上的 `Source/`、`Config/` 和 `Content/MyGame/` 整理。**C++ 调用可以直接确认；蓝图只核对了保存资产中的类、节点名称和资源引用，没有在编辑器中检查全部连线。本次更新只修改文档，没有重新编译或运行 PIE。** 以下标为“资产关系”的图表达已有资源之间的协作意图，不能作为运行成功的证明。
+本文依据当前磁盘上的 `Source/`、`Config/` 和 `Content/MyGame/` 整理。**C++ 实现与蓝图资产引用分别说明；蓝图只核对了保存资产中的类、节点名称和资源引用，没有在编辑器中检查全部连线，也没有运行 PIE 验证。** 以下标为“资产关系”的图表达已有资源之间的协作意图，不能作为运行成功的证明。
 
 **重新看时，建议先只读 [标签与清理的通俗解释](#tag-guide)，再读 [从启动到拔剑的故事](#startup-story)。想对照卸下代码时，再看 [能力记录如何保存与回收](#ability-cleanup)。后面的架构和动画章节可以按需要查阅。**
 
@@ -22,10 +26,16 @@
 | --- | --- | --- |
 | 装备剑 | `Input.Equip.Sword` | `Player.Ability.Equip.Sword` |
 | 收剑 | `Input.Unequip.Sword` | `Player.Ability.Unequip.Sword` |
-| 剑轻攻击 | `Input.Attack.Light` | `Player.Ability.Attack.Light.Sword` |
-| 剑重击 | `Input.Attack.Heavy` | `Player.Ability.Attack.Heavy.Sword` |
+| 剑轻攻击 | `Input.Attack.Light.Sword` | `Player.Ability.Attack.Light.Sword` |
+| 剑重击 | `Input.Attack.Heavy.Sword` | `Player.Ability.Attack.Heavy.Sword` |
 
-表中轻攻击和重击的输入 Tag、能力 Tag 都已有 C++ 声明和定义；`IA_LightAttack`、`GA_LightAttack`、`IA_HeavyAttack`、`GA_HeavyAttack` 是待创建资产的示例名称，当前磁盘上还没有对应攻击资产。
+表中轻攻击和重击的输入 Tag、能力 Tag 都已有 C++ 声明和定义。输入变量分别为 `AshSoulInputTags::Input_LightAttack_Sword`、`AshSoulInputTags::Input_HeavyAttack_Sword`，能力变量仍是 `AshTags::Abilities::Light_Attack`、`AshTags::Abilities::Heavy_Attack`。
+
+轻攻击已经有 `GA_Light_Attack_Master` 父能力和 `GA_Light_Attack_Sword` 剑子能力资产。配置剑的轻攻击时，`DA_Input` 的动作条目和 `BP_Sword.DefaultWeaponAbilities` 的 InputTag 都应选择 `Input.Attack.Light.Sword`，武器条目的 AbilityToGrant 选择 `GA_Light_Attack_Sword`；该子能力自身的资产标签使用 `Player.Ability.Attack.Light.Sword`。重击按同样方式使用 `Input.Attack.Heavy.Sword`，具体输入动作与能力资产仍需配置。
+
+`FAshInputAbilityBinding.AbilityToGrant` 现在限制为 `TSubclassOf<UAsh_Player_GameplayAbility>`，只接受玩家能力及其子类。轻、重攻击的 Master 蓝图若仍继承 `UAsh_GameplayAbility`，需要在编辑器的“类设置 → 父类”中改为 `Ash_Player_GameplayAbility`，再编译 Master 与剑子类，检查 `BP_Sword.DefaultWeaponAbilities` 中的类引用。应保留“剑子类 → 对应 Master → 玩家能力基类”的继承链。两处授予代码仍可直接创建 `FGameplayAbilitySpec`，无需改变 ASC 的类型；通用 `StartAbilities`、`ReactAbilities` 继续使用 `UAsh_GameplayAbility`，可容纳生成武器、受击等通用能力。
+
+旧输入名 `Input.Attack.Light`、`Input.Attack.Heavy` 到新剑专属输入名的重定向已加入 `Config/DefaultGameplayTags.ini`，用于兼容资产中保存的旧值。编译新代码并重新启动编辑器、加载资产后，检查并保存迁移结果。旧名也属于新标签的层级父节点，因此可能仍显示在标签树里；新配置应选择带 `.Sword` 的完整叶子标签。
 
 `InputTags.cpp` 和 `AshTags.cpp` 像一份“标签名字表”。定义名字只让这个名字可以被使用，不会自动授予能力。编辑器里选择某个 Tag，是把名字填入配置；这些配置需要运行时的代码读取才会生效。
 
@@ -63,7 +73,7 @@ ASC 中生成能力记录：
 | 位置 | 装备后 | 按保存的 Handle 回收后 |
 | --- | --- | --- |
 | 剑的 `DefaultWeaponAbilities` | 配置着“轻攻击输入 + 轻攻击能力类” | 这份配置仍保留 |
-| ASC 的能力名单 | 多了一份轻攻击记录 H2，带 `Input.Attack.Light` | 本次轻攻击记录 H2 被移除 |
+| ASC 的能力名单 | 多了一份轻攻击记录 H2，带 `Input.Attack.Light.Sword` | 本次轻攻击记录 H2 被移除 |
 | C++ 标签名字表 | 定义着输入 Tag、能力 Tag 的名字 | 标签定义仍保留 |
 | `DA_Input` 输入绑定 | 输入动作仍可发送对应 Tag | 绑定可以继续保留；ASC 没有对应记录时就不会命中它 |
 
@@ -92,7 +102,7 @@ ASC 中生成能力记录：
 | C++ Tag 定义 | 已有装备、收剑、轻攻击、重击的独立输入 Tag，以及对应能力 Tag | 名字已经分开定义 |
 | `DA_Input` | 已保存 `Input.Equip.Sword`、`Input.Unequip.Sword` | 输入端已切换到新 Tag |
 | `DA_StartUp_Player` | 可见 `Input.Equip.Sword`，同时仍有 `GA_Unequip` 与旧 `Player.Ability.Unequip.Sword` 引用 | 装备输入已有新值；启动收剑条目还需在编辑器核对 |
-| `BP_Sword` | 已保存 `Input.Unequip.Sword` 和 `GA_Unequip` | 武器提供的收剑输入已改为新 Tag |
+| `BP_Sword` | 已保存收剑配置；轻攻击已有 `GA_Light_Attack_Sword` 引用，输入仍保存旧 `Input.Attack.Light` | 收剑使用新 Tag；轻攻击通过配置重定向在重新加载时迁移到 `Input.Attack.Light.Sword` |
 | `GA_Equip` / `GA_Unequip` | 已有授予、保存 Handles、读取 Handles、回收等节点引用 | 接口和节点已存在，完整连线与重复装卸的运行结果仍待验证 |
 
 按照“收剑能力由装备剑时授予”的方案，建议让 **启动配置负责生成武器和授予装备能力，武器配置负责收剑及后续攻击能力**。启动配置里原来的收剑条目应核对并迁出，避免留下一份不属于本次武器 Handles 的能力记录。仅修改输入标签，不会自动完成这项能力来源迁移；本文更新没有改动蓝图资产。
@@ -624,8 +634,8 @@ flowchart LR
 | `Input.Move`、`Input.Look`、`Input.Jump` | 原生输入动作的查找标识；Jump 当前未接入绑定 |
 | `Input.Equip.Sword` | 装备输入与已授予能力记录的输入匹配标签 |
 | `Input.Unequip.Sword` | 收剑输入与武器授予的能力记录的输入匹配标签 |
-| `Input.Attack.Light` | 轻攻击输入标签已定义，具体攻击资产尚待创建 |
-| `Input.Attack.Heavy` | 重击输入标签已定义，具体攻击资产尚待创建 |
+| `Input.Attack.Light.Sword` | 剑专属轻攻击输入标签，对应 `Input_LightAttack_Sword` |
+| `Input.Attack.Heavy.Sword` | 剑专属重击输入标签，对应 `Input_HeavyAttack_Sword` |
 | `Player.Ability.Equip.Sword` | 装备能力自身的标识；新输入配置使用独立的 `Input.Equip.Sword` |
 | `Player.Ability.Unequip.Sword` | 收剑能力自身的标识；旧启动数据仍留有该标签，需要核对迁移 |
 | `Player.Ability.Attack.Light.Sword` | 剑轻攻击能力自身的标识，Tag 已定义 |
@@ -650,7 +660,7 @@ flowchart LR
 | 武器能力动态授予与保存 | C++ 已实现授予、武器 Handle 保存与读取、批量回收；装备/收剑资产已有对应节点引用 |
 | 输入 Tag 与能力 Tag 分开 | 装备、收剑、轻攻击、重击 Tag 已定义；DA_Input 和剑的收剑配置已使用新输入 Tag，启动收剑旧条目仍需核对迁移 |
 | 收剑闭环 | 挂回背部、装备状态、动画层、IMC、能力回收相关节点已保存；时序、武器内部 Handles 清空和多次装卸仍待验证 |
-| 轻攻击与重击 | 已定义独立输入 Tag 和能力 Tag；当前磁盘尚无对应输入动作、攻击能力或攻击 Montage 资产 |
+| 轻攻击与重击 | 已定义剑专属输入 Tag 与独立能力 Tag；轻攻击已有父/子能力资产，输入映射、动作流程和重击资产仍需配置或验证 |
 | 跳跃与释放输入 | Jump 未绑定；释放回调未接通 |
 | 属性、伤害、敌人 AI、连击 | 属性集/敌人能力类基本为空，未发现完整实现；StateTree 插件启用不代表 AI 已实现 |
 | 多人同步 | ASC 开启复制；武器字典和装备 Tag 未声明复制，不能据此认定装备已完成多人同步 |

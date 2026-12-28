@@ -45,6 +45,7 @@ public:
 	virtual void SetupInputComponent() override;
 
 private:
+	//Controller拥有这个配置InputConfigData的引用
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="InputComponentData", meta=(AllowPrivateAccess="true"))
 	TObjectPtr<UInputConfigData> InputConfigData;
 

@@ -2,6 +2,11 @@
 
 namespace AshTags
 {
+	namespace Status
+	{
+		UE_DEFINE_GAMEPLAY_TAG(JumpToFinisher, "Player.Status.JumpToFinisher");
+	}
+
 	namespace WeaponsEquipmentEvent
 	{
 		UE_DEFINE_GAMEPLAY_TAG(Sword, "Player.Weapon.Sword");

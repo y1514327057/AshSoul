@@ -5,6 +5,12 @@
 
 namespace AshTags
 {
+	// 连击中允许跳转到终结技的状态标签。
+	namespace Status
+	{
+		ASHSOUL_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(JumpToFinisher);
+	}
+
 	namespace WeaponsEquipmentEvent
 	{
 		ASHSOUL_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Sword);

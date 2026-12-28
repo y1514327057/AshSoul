@@ -39,8 +39,9 @@ void AAsh_Controller::SetupInputComponent()
 		UEnhancedInputLocalPlayerSubsystem>(LocalPlayer);
 
 	check(EnhancedInputLocalPlayerSubsystem);
-
+	//添加输入映射上下文	
 	EnhancedInputLocalPlayerSubsystem->AddMappingContext(InputConfigData->InputMappingContext, 0);
+	//获取自己的输入组件
 	UAshInputComponent* AshInputComponent =
 		CastChecked<UAshInputComponent>(InputComponent);
 

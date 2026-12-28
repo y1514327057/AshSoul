@@ -11,6 +11,8 @@
 class UInputMappingContext;
 class UInputAction;
 
+
+//配置输入的地方
 USTRUCT(BlueprintType)
 struct FAshInputActionConfig
 {

@@ -23,9 +23,10 @@ class ASHSOUL_API AAsh_BaseCharacter : public ACharacter, public IAbilitySystemI
 
 public:
 	AAsh_BaseCharacter();
-
+	//让子类重写
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const;
 	virtual UAsh_AttributeSet* GetAttributeSet() const;
+	
 	AWeapon* GetCurrentWeapon() const;
 
 	virtual UPawnCombatComponent* GetPawnCombatComponent() const;
@@ -40,6 +41,7 @@ protected:
 private:
 
 	//创建玩家和敌人都需要的数据DataAsset
+	//这里配置的是 初始能力
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="CharacterData", meta=(AllowPrivateAccess="true"))
 	TSoftObjectPtr<UStartUpAbilityData> CharacterStartUpData;
 };

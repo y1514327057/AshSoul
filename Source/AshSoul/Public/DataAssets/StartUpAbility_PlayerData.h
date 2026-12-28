@@ -7,7 +7,7 @@
 #include "StartUpAbilityData.h"
 #include "AshGameplayAbility/Ash_GameplayAbility.h"
 #include "StartUpAbility_PlayerData.generated.h"
-struct FAshPlayerAbilitySet;
+struct FAshInputAbilityBinding;
 class UAsh_Player_GameplayAbility;
 /**
  * 
@@ -25,5 +25,5 @@ public:
 
 private:
 	UPROPERTY(EditDefaultsOnly, Category="StartUpAbilityData", meta=(TitleProperty="InputTag"))
-	TArray<FAshPlayerAbilitySet> PlayerStartAbilities;
+	TArray<FAshInputAbilityBinding> PlayerStartAbilities;
 };

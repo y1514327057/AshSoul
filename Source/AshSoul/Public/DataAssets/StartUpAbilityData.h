@@ -21,16 +21,14 @@ public:
 	                                          int32 ApplyLevel = 1);
 
 protected:
-	//初始能力
+	//通用启动能力，例如生成初始武器  	开局授予
 	UPROPERTY(EditDefaultsOnly, Category="StartUpAbilityData")
 	TArray<TSubclassOf<UAsh_GameplayAbility>> StartAbilities;
-	//受击能力
+	//	受击、硬直等反应能力  同样在开局授予，发生对应事件时再请求激活
 	UPROPERTY(EditDefaultsOnly, Category="StartUpAbilityData")
 	TArray<TSubclassOf<UAsh_GameplayAbility>> ReactAbilities;
 
 
 	virtual void GrantAbilities(TArray<TSubclassOf<UAsh_GameplayAbility>> InAbilitiesToGive,
 	                            TObjectPtr<UAsh_AbilitySystemComponent> ASCComponent, int32 ApplyLevel = 1);
-	
-	
 };

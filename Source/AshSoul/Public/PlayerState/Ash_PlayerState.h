@@ -20,16 +20,17 @@ class ASHSOUL_API AAsh_PlayerState : public APlayerState,public IAbilitySystemIn
 public:
 	AAsh_PlayerState();
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+	
 	UAsh_AttributeSet* GetAttributeSet() const
 	{
 		return AttributeSet;
 	}
 
 private:
+	//能力系统组件
 	UPROPERTY(VisibleAnywhere, Category="Ash|Abilities")
 	TObjectPtr<UAsh_AbilitySystemComponent> AbilitySystemComponent;
-	
-	
+	//TODO属性集
 	UPROPERTY(VisibleAnywhere, Category="Ash|Abilities")
 	TObjectPtr<UAsh_AttributeSet> AttributeSet;
 };
