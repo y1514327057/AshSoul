@@ -25,11 +25,7 @@ public:
 	UFUNCTION(BlueprintPure, Category="Ability")
 	UPlayerCombatComponent* GetPlayerCombatComponent();
 
-		
 private:
 	TWeakObjectPtr<AAsh_PlayerCharacter> CachedPlayerCharacter;
 	TWeakObjectPtr<AAsh_Controller> CachedPlayerController;
-	
-	
 };
-  

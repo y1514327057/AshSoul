@@ -5,12 +5,44 @@
 
 #include "AshGameplayAbility/Ash_AbilitySystemComponent.h"
 #include "AttributeSet/Ash_AttributeSet.h"
+#include "Component/CombatComponent/EnemyCombatComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "PlayerState/Ash_PlayerState.h"
 
 
 // Sets default values
 AAsh_EnemyCharacter::AAsh_EnemyCharacter()
 {
+	// 放置在关卡中或运行时生成，都允许 AIController 自动接管。
+	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
+
+	// 角色不直接跟随 Controller 的俯仰、翻滚和朝向旋转。
+	bUseControllerRotationPitch = false;
+	bUseControllerRotationRoll = false;
+	bUseControllerRotationYaw = false;
+
+	// 不通过移动组件朝向 Controller 的目标旋转。
+	GetCharacterMovement()->bUseControllerDesiredRotation = false;
+
+	// 自动朝移动方向转身。
+	GetCharacterMovement()->bOrientRotationToMovement = true;
+
+	// 转身速度：Pitch、Yaw、Roll，单位为度/秒。
+	GetCharacterMovement()->RotationRate =
+		FRotator(0.f, 180.f, 0.f);
+
+	// 最大行走速度，默认单位为厘米/秒。
+	GetCharacterMovement()->MaxWalkSpeed = 300.f;
+
+	// 行走时的制动减速度，默认单位为厘米/秒²。
+	GetCharacterMovement()->BrakingDecelerationWalking = 1000.f;
+
+
+	EnemyCombatComponent = CreateDefaultSubobject<UEnemyCombatComponent>(TEXT("EnemyCombatComponent"));
+	
+	
+
+
 	AbilitySystemComponent =
 		CreateDefaultSubobject<UAsh_AbilitySystemComponent>(
 			TEXT("AbilitySystemComponent"));
@@ -30,7 +62,6 @@ void AAsh_EnemyCharacter::BeginPlay()
 	Super::BeginPlay();
 
 	AbilitySystemComponent->InitAbilityActorInfo(this, this);
-	
 }
 
 
@@ -48,5 +79,6 @@ AAsh_EnemyCharacter::GetAttributeSet() const
 
 UPawnCombatComponent* AAsh_EnemyCharacter::GetPawnCombatComponent() const
 {
-	return Super::GetPawnCombatComponent();
+	return EnemyCombatComponent.Get();
+	
 }

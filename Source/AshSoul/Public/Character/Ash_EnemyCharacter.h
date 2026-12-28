@@ -6,6 +6,8 @@
 #include "Ash_BaseCharacter.h"
 #include "Ash_EnemyCharacter.generated.h"
 
+class UEnemyCombatComponent;
+
 UCLASS()
 class ASHSOUL_API AAsh_EnemyCharacter : public AAsh_BaseCharacter
 {
@@ -26,6 +28,11 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Combat",meta=(AllowPrivateAccess="true"))
+	TObjectPtr<UEnemyCombatComponent>EnemyCombatComponent;
+	
+	
 	UPROPERTY(VisibleAnywhere, Category="Ash|Abilities")
 	TObjectPtr<UAsh_AbilitySystemComponent> AbilitySystemComponent;
 
