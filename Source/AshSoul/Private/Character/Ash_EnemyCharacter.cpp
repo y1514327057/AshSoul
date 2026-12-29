@@ -6,6 +6,9 @@
 #include "AshGameplayAbility/Ash_AbilitySystemComponent.h"
 #include "AttributeSet/Ash_AttributeSet.h"
 #include "Component/CombatComponent/EnemyCombatComponent.h"
+#include "DataAssets/StartUpAbilityData.h"
+#include "DebugHelper/DebugHelper.h"
+#include "Engine/AssetManager.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "PlayerState/Ash_PlayerState.h"
 
@@ -39,8 +42,6 @@ AAsh_EnemyCharacter::AAsh_EnemyCharacter()
 
 
 	EnemyCombatComponent = CreateDefaultSubobject<UEnemyCombatComponent>(TEXT("EnemyCombatComponent"));
-	
-	
 
 
 	AbilitySystemComponent =
@@ -71,6 +72,27 @@ AAsh_EnemyCharacter::GetAbilitySystemComponent() const
 	return AbilitySystemComponent.Get();
 }
 
+void AAsh_EnemyCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	if (GetStartAbilityData().IsNull())
+	{
+		return;
+	}
+	UAssetManager::GetStreamableManager().RequestAsyncLoad(
+		GetStartAbilityData().ToSoftObjectPath(),
+		FStreamableDelegate::CreateLambda(
+			[this]()
+			{
+				if (UStartUpAbilityData* LoadData = GetStartAbilityData().Get())
+				{
+					LoadData->GiveToAbilitySystemComponent(AbilitySystemComponent);
+					DebugHelper::Print(TEXT("Loading StartUp Ability Data"), FColor::Yellow);
+				}
+			}
+		));
+}
+
 UAsh_AttributeSet*
 AAsh_EnemyCharacter::GetAttributeSet() const
 {
@@ -80,5 +102,4 @@ AAsh_EnemyCharacter::GetAttributeSet() const
 UPawnCombatComponent* AAsh_EnemyCharacter::GetPawnCombatComponent() const
 {
 	return EnemyCombatComponent.Get();
-	
 }

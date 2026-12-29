@@ -19,7 +19,9 @@ public:
 
 	virtual UAbilitySystemComponent*
 	GetAbilitySystemComponent() const override;
-
+	
+	virtual void PossessedBy(AController* NewController) override;
+	
 	virtual UAsh_AttributeSet* GetAttributeSet() const override;
 	
 	virtual UPawnCombatComponent* GetPawnCombatComponent() const override;

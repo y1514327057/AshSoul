@@ -37,9 +37,7 @@ protected:
 	{
 		return CharacterStartUpData;
 	}
-
 private:
-
 	//创建玩家和敌人都需要的数据DataAsset
 	//这里配置的是 初始能力
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="CharacterData", meta=(AllowPrivateAccess="true"))

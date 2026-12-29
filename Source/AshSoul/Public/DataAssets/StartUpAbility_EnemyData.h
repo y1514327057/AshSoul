@@ -6,6 +6,7 @@
 #include "StartUpAbilityData.h"
 #include "StartUpAbility_EnemyData.generated.h"
 
+class UAsh_EnemyGameplayAbility;
 /**
  * 
  */
@@ -13,4 +14,12 @@ UCLASS()
 class ASHSOUL_API UStartUpAbility_EnemyData : public UStartUpAbilityData
 {
 	GENERATED_BODY()
+
+public:
+	virtual void
+	GiveToAbilitySystemComponent(TObjectPtr<UAsh_AbilitySystemComponent> ASCToGive, int32 ApplyLevel = 1) override;
+
+private:
+	UPROPERTY(EditDefaultsOnly, Category="StartUpAbilityData")
+	TArray<TSubclassOf<UAsh_EnemyGameplayAbility>> EnemyAbilities;
 };
