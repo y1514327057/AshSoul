@@ -6,6 +6,7 @@
 #include "StartUpAbilityData.h"
 #include "StartUpAbility_EnemyData.generated.h"
 
+class UGameplayEffect;
 class UAsh_EnemyGameplayAbility;
 /**
  * 
@@ -18,6 +19,9 @@ class ASHSOUL_API UStartUpAbility_EnemyData : public UStartUpAbilityData
 public:
 	virtual void
 	GiveToAbilitySystemComponent(TObjectPtr<UAsh_AbilitySystemComponent> ASCToGive, int32 ApplyLevel = 1) override;
+
+protected:
+
 
 private:
 	UPROPERTY(EditDefaultsOnly, Category="StartUpAbilityData")

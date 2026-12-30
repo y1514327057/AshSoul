@@ -2,6 +2,8 @@
 
 
 #include "Component/CombatComponent/PawnCombatComponent.h"
+
+#include "Components/BoxComponent.h"
 #include "Weapon/Weapon.h"
 #include "DebugHelper/DebugHelper.h"
 
@@ -54,4 +56,48 @@ AWeapon* UPawnCombatComponent::GetCharacterCurrentEquippedWeapon() const
 	}
 
 	return GetCharacterCarriedWeaponByTag(CurrentEquippedWeaponTag);
+}
+
+void UPawnCombatComponent::ToggleWeaponCollision(bool bShouldEnable, EToggleDamageType ToggleDamageType)
+{
+	// 当前只处理装备武器，左右手以后再实现。
+	if (ToggleDamageType != EToggleDamageType::CurrentEquippedWeapon)
+	{
+		return;
+	}
+
+	AWeapon* WeaponToToggle = GetCharacterCurrentEquippedWeapon();
+
+	if (!IsValid(WeaponToToggle))
+	{
+		return;
+	}
+	//拿到当前武器碰撞箱
+	UBoxComponent* CurWeaponCollisionBox = WeaponToToggle->GetBoxComponent();
+
+	if (!IsValid(CurWeaponCollisionBox))
+	{
+		return;
+	}
+
+
+	if (bShouldEnable)
+	{
+		CurWeaponCollisionBox->SetCollisionEnabled(
+			ECollisionEnabled::QueryOnly);
+
+		DebugHelper::Print(
+			WeaponToToggle->GetName() + TEXT(" collision enabled"),
+			FColor::Green);
+	}	
+	else
+	{
+		CurWeaponCollisionBox->SetCollisionEnabled(
+			ECollisionEnabled::NoCollision);
+
+		DebugHelper::Print(
+			WeaponToToggle->GetName() + TEXT(" collision disabled"),
+			FColor::Red);
+	}
+	
 }

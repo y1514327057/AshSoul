@@ -22,4 +22,5 @@ void UStartUpAbility_EnemyData::GiveToAbilitySystemComponent(TObjectPtr<UAsh_Abi
 		AbilitySpec.Level = ApplyLevel;
 		ASCToGive->GiveAbility(AbilitySpec);
 	}
+	
 }

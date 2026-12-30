@@ -37,7 +37,7 @@ private:
 	
 	UPROPERTY(VisibleAnywhere, Category="Ash|Abilities")
 	TObjectPtr<UAsh_AbilitySystemComponent> AbilitySystemComponent;
-
+	//敌人属性集
 	UPROPERTY(VisibleAnywhere, Category="Ash|Abilities")
 	TObjectPtr<UAsh_AttributeSet> AttributeSet;
 };

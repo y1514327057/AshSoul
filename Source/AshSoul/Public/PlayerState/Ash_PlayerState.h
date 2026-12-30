@@ -30,7 +30,7 @@ private:
 	//能力系统组件
 	UPROPERTY(VisibleAnywhere, Category="Ash|Abilities")
 	TObjectPtr<UAsh_AbilitySystemComponent> AbilitySystemComponent;
-	//TODO属性集
+	//玩家属性集
 	UPROPERTY(VisibleAnywhere, Category="Ash|Abilities")
 	TObjectPtr<UAsh_AttributeSet> AttributeSet;
 };

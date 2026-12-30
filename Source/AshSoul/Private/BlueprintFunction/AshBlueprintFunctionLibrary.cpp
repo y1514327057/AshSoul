@@ -5,9 +5,11 @@
 
 #include "AbilitySystemGlobals.h"
 #include "AshGameplayAbility/Ash_AbilitySystemComponent.h"
+#include "AshTypes/AshEnumTyps.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerState.h"
+#include "Interfaces/PawnInterface.h"
 
 UAsh_AbilitySystemComponent* UAshBlueprintFunctionLibrary::NativeGetAshASCFromActor(AActor* InActor)
 {
@@ -94,7 +96,7 @@ void UAshBlueprintFunctionLibrary::RemoveGameplayTagFromActorIfFound(AActor* InA
 }
 
 bool UAshBlueprintFunctionLibrary::NativeDoesActorHaveTag(AActor* InActor, FGameplayTag TagToCheck,
-	bool bExactMatch)
+                                                          bool bExactMatch)
 {
 	if (!TagToCheck.IsValid())
 	{
@@ -118,10 +120,35 @@ bool UAshBlueprintFunctionLibrary::NativeDoesActorHaveTag(AActor* InActor, FGame
 }
 
 void UAshBlueprintFunctionLibrary::BP_DoesActorHaveTag(AActor* InActor, FGameplayTag TagToCheck,
-	EAshTagCheckResult& OutResult, bool bExactMatch)
+                                                       EAshTagCheckResult& OutResult, bool bExactMatch)
 {
 	OutResult = NativeDoesActorHaveTag(InActor, TagToCheck, bExactMatch)
-		? EAshTagCheckResult::Yes
-		: EAshTagCheckResult::No;
+		            ? EAshTagCheckResult::Yes
+		            : EAshTagCheckResult::No;
 }
 
+UPawnCombatComponent* UAshBlueprintFunctionLibrary::NativeGetPawnCombatComponentFromActor(AActor* InActor)
+{
+	if (!IsValid(InActor))
+	{
+		return nullptr;
+	}
+
+	// 尝试取得 Actor 实现的 C++ 接口。
+	if (IPawnInterface* PawnInterface = Cast<IPawnInterface>(InActor))
+	{
+		return PawnInterface->GetPawnCombatComponent();
+	}
+
+	return nullptr;
+}
+
+UPawnCombatComponent* UAshBlueprintFunctionLibrary::GetPawnCombatComponentFromActor(AActor* InActor,
+	EAshCombatComponentValid& OutValidType)
+{
+	UPawnCombatComponent* GetPawnCombatComponentFromActor = NativeGetPawnCombatComponentFromActor(InActor);
+	OutValidType = GetPawnCombatComponentFromActor
+		               ? EAshCombatComponentValid::Valid
+		               : EAshCombatComponentValid::Invalid;
+	return GetPawnCombatComponentFromActor;
+}

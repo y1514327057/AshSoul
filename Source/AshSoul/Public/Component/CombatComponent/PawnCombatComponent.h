@@ -11,6 +11,15 @@
 struct FGameplayTag;
 class AWeapon;
 
+UENUM(BlueprintType)
+enum EToggleDamageType
+{
+	CurrentEquippedWeapon, // 当前装备武器的碰撞
+	LeftHand, // 左手攻击的碰撞
+	RightHand, // 右手攻击的碰撞
+};
+
+
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class ASHSOUL_API UPawnCombatComponent : public UPawnExtensionComponentBase
 {
@@ -37,6 +46,9 @@ public:
 	// 获取当前装备的武器
 	UFUNCTION(BlueprintCallable, Category = "Ash|Combat")
 	AWeapon* GetCharacterCurrentEquippedWeapon() const;
+	UFUNCTION(BlueprintCallable, Category = "Ash|Combat")
+	void ToggleWeaponCollision(bool bShouldEnable,
+	                           EToggleDamageType ToggleDamageType = EToggleDamageType::CurrentEquippedWeapon);
 
 private:
 	UPROPERTY(Transient)

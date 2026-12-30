@@ -7,15 +7,12 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "AshBlueprintFunctionLibrary.generated.h"
 
+enum class EAshCombatComponentValid : uint8;
+enum class EAshTagCheckResult : uint8;
+class UPawnCombatComponent;
 class UAsh_AbilitySystemComponent;
 
-// 用于把蓝图查询结果展开成 Yes / No 两条执行线。
-UENUM(BlueprintType)
-enum class EAshTagCheckResult : uint8
-{
-	Yes,
-	No
-};
+
 
 /**
  * ASC 与 GameplayTag 的公共工具。
@@ -52,4 +49,15 @@ public:
 			ExpandEnumAsExecs="OutResult", AdvancedDisplay="bExactMatch"))
 	static void BP_DoesActorHaveTag(AActor* InActor, FGameplayTag TagToCheck,
 	                                EAshTagCheckResult& OutResult, bool bExactMatch = false);
+
+	// 通过角色实现的接口获取战斗组件，获取失败返回空。
+	static UPawnCombatComponent* NativeGetPawnCombatComponentFromActor(AActor* InActor);
+	
+	
+	// 蓝图获取战斗组件，找不到时返回空。
+	UFUNCTION(BlueprintCallable, Category="Ash|FunctionLibrary",
+		meta=(DisplayName="Get Pawn Combat Component From Actor",
+			  DefaultToSelf="InActor",ExpandEnumAsExecs="OutValidType"))
+	static UPawnCombatComponent* GetPawnCombatComponentFromActor(AActor* InActor,EAshCombatComponentValid&OutValidType);
+	
 };

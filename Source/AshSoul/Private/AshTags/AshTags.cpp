@@ -25,4 +25,9 @@ namespace AshTags
 		UE_DEFINE_GAMEPLAY_TAG(Equip, "WeaponsEquipment.Equip");
 		UE_DEFINE_GAMEPLAY_TAG(Unequip, "WeaponsEquipment.Unequip");
 	}
+
+	namespace EnemyWeapon
+	{
+		UE_DEFINE_GAMEPLAY_TAG(Weapon, "EnemyWeapon.Weapon")
+	}
 }

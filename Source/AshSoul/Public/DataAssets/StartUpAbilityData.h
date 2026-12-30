@@ -6,6 +6,7 @@
 #include "Engine/DataAsset.h"
 #include "StartUpAbilityData.generated.h"
 
+class UGameplayEffect;
 class UAsh_AbilitySystemComponent;
 class UAsh_GameplayAbility;
 /**
@@ -27,7 +28,9 @@ protected:
 	//	受击、硬直等反应能力  同样在开局授予，发生对应事件时再请求激活
 	UPROPERTY(EditDefaultsOnly, Category="StartUpAbilityData")
 	TArray<TSubclassOf<UAsh_GameplayAbility>> ReactAbilities;
-
+	// 放在类的 protected 区域。
+	UPROPERTY(EditDefaultsOnly, Category="StartUpAbilityDataEffects")
+	TArray<TSubclassOf<UGameplayEffect>> StartUpGameplayEffects;
 
 	virtual void GrantAbilities(TArray<TSubclassOf<UAsh_GameplayAbility>> InAbilitiesToGive,
 	                            TObjectPtr<UAsh_AbilitySystemComponent> ASCComponent, int32 ApplyLevel = 1);
