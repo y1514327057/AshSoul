@@ -25,6 +25,19 @@ void UPawnCombatComponent::RegisterSpawnedWeapon(FGameplayTag InWeaponTagToRegis
 		InWeaponToRegister
 	);
 
+	check(InWeaponToRegister);
+
+	// 武器命中时，调用当前战斗组件的处理函数。
+	InWeaponToRegister->OnWeaponHitTarget.BindUObject(
+		this,
+		&UPawnCombatComponent::OnHitTargetActor);
+
+	// 武器离开目标时，调用对应处理函数。
+	InWeaponToRegister->OnWeaponPulledFromTarget.BindUObject(
+		this,
+		&UPawnCombatComponent::OnWeaponPulledFromTargetActor);
+	
+	
 	if (bRegisterAsEquippedWeapon)
 	{
 		CurrentEquippedWeaponTag = InWeaponTagToRegister;
@@ -100,4 +113,13 @@ void UPawnCombatComponent::ToggleWeaponCollision(bool bShouldEnable, EToggleDama
 			FColor::Red);
 	}
 	
+}
+
+void UPawnCombatComponent::OnHitTargetActor(AActor* HitActor)
+{
+	
+}
+
+void UPawnCombatComponent::OnWeaponPulledFromTargetActor(AActor* InteractedActor)
+{
 }

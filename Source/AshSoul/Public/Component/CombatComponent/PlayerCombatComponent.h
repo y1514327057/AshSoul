@@ -21,4 +21,7 @@ public:
 	{
 		return Cast<AWeapon_Player>(GetCharacterCarriedWeaponByTag(InWeaponTag));
 	};
+	
+	virtual void OnHitTargetActor(AActor* HitActor) override;
+	virtual void OnWeaponPulledFromTargetActor(AActor* InteractedActor) override;
 };

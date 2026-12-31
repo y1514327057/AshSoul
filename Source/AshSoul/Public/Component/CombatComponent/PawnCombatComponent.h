@@ -49,7 +49,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Ash|Combat")
 	void ToggleWeaponCollision(bool bShouldEnable,
 	                           EToggleDamageType ToggleDamageType = EToggleDamageType::CurrentEquippedWeapon);
+	// 武器接触目标时调用。
+	virtual void OnHitTargetActor(AActor* HitActor);
 
+	// 武器离开目标时调用。
+	virtual void OnWeaponPulledFromTargetActor(AActor* InteractedActor);
 private:
 	UPROPERTY(Transient)
 	TMap<FGameplayTag, TObjectPtr<AWeapon>> CharacterCarriedWeaponMap;
