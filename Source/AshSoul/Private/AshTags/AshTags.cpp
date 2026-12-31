@@ -30,4 +30,9 @@ namespace AshTags
 	{
 		UE_DEFINE_GAMEPLAY_TAG(Weapon, "EnemyWeapon.Weapon")
 	}
+	
+	namespace SharedEvents
+	{
+		UE_DEFINE_GAMEPLAY_TAG(MeleeHit, "Shared.Event.MeleeHit");
+	}
 }

@@ -99,18 +99,22 @@ void UPawnCombatComponent::ToggleWeaponCollision(bool bShouldEnable, EToggleDama
 		CurWeaponCollisionBox->SetCollisionEnabled(
 			ECollisionEnabled::QueryOnly);
 
-		DebugHelper::Print(
-			WeaponToToggle->GetName() + TEXT(" collision enabled"),
-			FColor::Green);
+		// DebugHelper::Print(
+		// 	WeaponToToggle->GetName() + TEXT(" collision enabled"),
+		// 	FColor::Green);
 	}	
 	else
 	{
 		CurWeaponCollisionBox->SetCollisionEnabled(
 			ECollisionEnabled::NoCollision);
 
-		DebugHelper::Print(
-			WeaponToToggle->GetName() + TEXT(" collision disabled"),
-			FColor::Red);
+		// DebugHelper::Print(
+		// 	WeaponToToggle->GetName() + TEXT(" collision disabled"),
+		// 	FColor::Red);
+		
+		//离开时
+		//Reset比Empty好，因为不用清空堆内存，可重复使用
+		OverlappedActors.Reset();
 	}
 	
 }

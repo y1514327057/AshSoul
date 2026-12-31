@@ -36,4 +36,9 @@ namespace AshTags
 	{
 		ASHSOUL_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Weapon);
 	}
+	
+	namespace SharedEvents
+	{
+		ASHSOUL_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(MeleeHit);
+	}
 }

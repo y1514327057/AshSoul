@@ -54,6 +54,11 @@ public:
 
 	// 武器离开目标时调用。
 	virtual void OnWeaponPulledFromTargetActor(AActor* InteractedActor);
+
+	// 记录本次攻击已经命中的目标，避免重复处理。
+	UPROPERTY(Transient)
+	TArray<AActor*> OverlappedActors;
+
 private:
 	UPROPERTY(Transient)
 	TMap<FGameplayTag, TObjectPtr<AWeapon>> CharacterCarriedWeaponMap;
