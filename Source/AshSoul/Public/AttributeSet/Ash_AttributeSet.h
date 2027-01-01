@@ -19,6 +19,9 @@ class ASHSOUL_API UAsh_AttributeSet : public UAttributeSet
 
 public:
 	UAsh_AttributeSet();
+	
+	virtual void PostGameplayEffectExecute(const struct FGameplayEffectModCallbackData& Data) override;
+	
 	// 当前生命值。
 	UPROPERTY(BlueprintReadOnly, Category="Ash|Attributes|Health")
 	FGameplayAttributeData CurrentHealth;
@@ -48,4 +51,10 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="Ash|Attributes|Damage")
 	FGameplayAttributeData DefensePower;
 	ATTRIBUTE_ACCESSORS(UAsh_AttributeSet, DefensePower)
+
+
+	// 本次计算产生的伤害，后续用于扣除生命值。
+	UPROPERTY(BlueprintReadOnly, Category="Ash|Attributes|Damage")
+	FGameplayAttributeData DamageTaken;
+	ATTRIBUTE_ACCESSORS(UAsh_AttributeSet, DamageTaken)
 };

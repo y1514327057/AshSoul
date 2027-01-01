@@ -14,4 +14,8 @@ class ASHSOUL_API UAshEffectExecutionCalculation : public UGameplayEffectExecuti
 {
 	GENERATED_BODY()
 	
+public:
+	UAshEffectExecutionCalculation();
+	
+	virtual void Execute_Implementation(const FGameplayEffectCustomExecutionParameters& ExecutionParams, FGameplayEffectCustomExecutionOutput& OutExecutionOutput) const override;
 };
