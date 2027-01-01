@@ -16,3 +16,10 @@ enum class EAshCombatComponentValid : uint8
 	Valid,
 	Invalid,
 };
+
+UENUM(BlueprintType)
+enum class EAshGEApplyValid : uint8
+{
+	Successful,
+	Failed,
+};

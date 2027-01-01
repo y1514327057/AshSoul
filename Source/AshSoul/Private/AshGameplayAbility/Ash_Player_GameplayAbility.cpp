@@ -7,6 +7,7 @@
 #include "Component/CombatComponent/PawnCombatComponent.h"
 #include "Component/CombatComponent/PlayerCombatComponent.h"
 #include "Controller/Ash_Controller.h"
+#include "GameplayEffect.h"
 
 
 AAsh_PlayerCharacter* UAsh_Player_GameplayAbility::GetAsh_PlayerCharacter()
@@ -39,4 +40,24 @@ UPlayerCombatComponent* UAsh_Player_GameplayAbility::GetPlayerCombatComponent()
 	return Cast<UPlayerCombatComponent>(
 		AshCharacter->GetPawnCombatComponent()
 	);
+}
+
+FGameplayEffectSpecHandle UAsh_Player_GameplayAbility::MakePlayerDamageEffectSpecHandle(
+	TSubclassOf<UGameplayEffect> EffectClass, float InBaseDamage, FGameplayTag InCurrentWeaponTypeTag,
+	int32 InCurrentComboCount)
+{
+	//调用父类
+	FGameplayEffectSpecHandle GameplayEffectSpecHandle = MakeDamageEffectSpecHandle(
+		EffectClass,
+		InBaseDamage);
+
+	// 在公共基础伤害之外，附加玩家当前类型对应的连招次数。
+	if (GameplayEffectSpecHandle.IsValid() && InCurrentWeaponTypeTag.IsValid())
+	{
+		GameplayEffectSpecHandle.Data->SetSetByCallerMagnitude(
+			InCurrentWeaponTypeTag,
+			static_cast<float>(InCurrentComboCount));
+	}
+
+	return GameplayEffectSpecHandle;
 }

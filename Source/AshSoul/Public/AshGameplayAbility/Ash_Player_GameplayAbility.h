@@ -25,6 +25,14 @@ public:
 	UFUNCTION(BlueprintPure, Category="Ability")
 	UPlayerCombatComponent* GetPlayerCombatComponent();
 
+	// 复用公共伤害 Spec，并在指定类型 Tag 下记录玩家连招次数。
+	UFUNCTION(BlueprintPure, Category="Ash|Ability")
+	FGameplayEffectSpecHandle MakePlayerDamageEffectSpecHandle(
+		TSubclassOf<UGameplayEffect> EffectClass,
+		float InBaseDamage,
+		FGameplayTag InCurrentWeaponTypeTag,
+		int32 InCurrentComboCount);
+
 private:
 	TWeakObjectPtr<AAsh_PlayerCharacter> CachedPlayerCharacter;
 	TWeakObjectPtr<AAsh_Controller> CachedPlayerController;

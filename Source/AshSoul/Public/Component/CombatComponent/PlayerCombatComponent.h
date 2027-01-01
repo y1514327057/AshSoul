@@ -22,6 +22,14 @@ public:
 		return Cast<AWeapon_Player>(GetCharacterCarriedWeaponByTag(InWeaponTag));
 	};
 	
+	UFUNCTION(BlueprintCallable, Category="Ash|Combat")
+	AWeapon_Player* GetPlayerCurrentWeapon() const;
+	
+	UFUNCTION(BlueprintCallable, Category="Ash|Combat")
+	float GetPlayerCurrentWeaponDamageByLevel(float InLevel) const;
+	
+	
+	
 	virtual void OnHitTargetActor(AActor* HitActor) override;
 	virtual void OnWeaponPulledFromTargetActor(AActor* InteractedActor) override;
 };

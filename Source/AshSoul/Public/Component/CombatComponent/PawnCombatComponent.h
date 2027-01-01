@@ -46,6 +46,8 @@ public:
 	// 获取当前装备的武器
 	UFUNCTION(BlueprintCallable, Category = "Ash|Combat")
 	AWeapon* GetCharacterCurrentEquippedWeapon() const;
+	
+	//碰撞转换
 	UFUNCTION(BlueprintCallable, Category = "Ash|Combat")
 	void ToggleWeaponCollision(bool bShouldEnable,
 	                           EToggleDamageType ToggleDamageType = EToggleDamageType::CurrentEquippedWeapon);

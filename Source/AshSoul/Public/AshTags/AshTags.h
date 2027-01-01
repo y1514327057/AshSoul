@@ -36,9 +36,20 @@ namespace AshTags
 	{
 		ASHSOUL_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Weapon);
 	}
-	
+
 	namespace SharedEvents
 	{
 		ASHSOUL_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(MeleeHit);
+	}
+
+	namespace SharedSetByCaller
+	{
+		ASHSOUL_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(BaseDamage);
+
+		namespace Player
+		{
+			ASHSOUL_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(AttackTypeLight);
+			ASHSOUL_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(AttackTypeHeavy);
+		}
 	}
 }

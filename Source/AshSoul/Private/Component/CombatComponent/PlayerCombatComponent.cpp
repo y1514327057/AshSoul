@@ -9,6 +9,16 @@
 #include "DebugHelper/DebugHelper.h"
 
 
+AWeapon_Player* UPlayerCombatComponent::GetPlayerCurrentWeapon() const
+{
+	return Cast<AWeapon_Player>(GetCharacterCurrentEquippedWeapon());
+}
+
+float UPlayerCombatComponent::GetPlayerCurrentWeaponDamageByLevel(float InLevel) const
+{
+	return GetPlayerCurrentWeapon()->PlayerWeaponData.WeaponBaseDamage.GetValueAtLevel(InLevel);
+}
+
 void UPlayerCombatComponent::OnHitTargetActor(AActor* HitActor)
 {
 	Super::OnHitTargetActor(HitActor);
