@@ -20,6 +20,18 @@ namespace AshTags
 		UE_DEFINE_GAMEPLAY_TAG(Heavy_Attack, "Player.Ability.Attack.Heavy.Sword");
 	}
 
+	namespace EnemyAbilities
+	{
+		UE_DEFINE_GAMEPLAY_TAG(Attack_Melee, "Enemy.Ability.Attack.Melee");
+		UE_DEFINE_GAMEPLAY_TAG(Attack_Ranged, "Enemy.Ability.Attack.Ranged");
+		UE_DEFINE_GAMEPLAY_TAG(EquipSword, "Enemy.Ability.Equip.Sword");
+	}
+
+	namespace SharedAbilities
+	{
+		UE_DEFINE_GAMEPLAY_TAG(HitReact, "Shared.Ability.HitReact");
+	}
+
 	namespace WeaponsEquipmentEvent
 	{
 		UE_DEFINE_GAMEPLAY_TAG(Equip, "WeaponsEquipment.Equip");
@@ -34,6 +46,7 @@ namespace AshTags
 	namespace SharedEvents
 	{
 		UE_DEFINE_GAMEPLAY_TAG(MeleeHit, "Shared.Event.MeleeHit");
+		UE_DEFINE_GAMEPLAY_TAG(HitReactEvent, "Shared.Event.HitReact");
 	}
 
 	namespace SharedSetByCaller
